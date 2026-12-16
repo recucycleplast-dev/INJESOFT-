@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,7 +14,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
-#page{position:relative;width:min(100vw,600px);margin:env(safe-area-inset-top) auto 0;--u:calc(min(100vw,600px)/1170)}
+#page{position:relative;width:min(100vw,600px);margin:0 auto;--u:calc(min(100vw,600px)/1170)}
 #fond{display:block;width:100%}
 .a{position:absolute;white-space:nowrap}
 .heure{left:calc(var(--u)*40);top:calc(var(--u)*240);font-size:calc(var(--u)*150);font-weight:700}
@@ -44,6 +45,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
 #cnx button{width:100%;padding:14px;margin-top:6px;border-radius:12px;font-size:17px;font-weight:600;color:#f1f5f9;background:#0a0c1a;border:1.5px solid #4ade80;box-shadow:0 0 10px rgba(74,222,128,.35)}
 #cnx button.sec{border-color:#a78bfa;box-shadow:0 0 10px rgba(167,139,250,.35)}
 #err{color:#ff4d4d;font-size:14px;min-height:20px;margin-top:12px}
+@media (display-mode:standalone){body{padding-top:max(env(safe-area-inset-top),50px)}}
 </style></head><body>
 <div id="cnx">
   <img src="icone.png" alt="">
