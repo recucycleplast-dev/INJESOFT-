@@ -94,7 +94,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a al" id="al"></div>
   <div class="a btn" onclick="info('Journal des opérations')"></div>
   <div class="a pied" id="pied"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v7</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v8</div>
 </div>
 <div id="vue"></div>
 <div id="msg"></div>
@@ -108,7 +108,7 @@ const JOURS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],
 const fmt=x=>Math.round(x||0).toLocaleString("fr-FR").replace(/ | |,/g," ");
 const da=x=>fmt(x)+" DA";
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function info(t){const m=$("msg");m.textContent=t+" : page bientôt disponible";m.style.display="block";clearTimeout(info.t);info.t=setTimeout(()=>m.style.display="none",2200)}
+function info(t,brut){const m=$("msg");m.textContent=brut?t:t+" : page bientôt disponible";m.style.display="block";clearTimeout(info.t);info.t=setTimeout(()=>m.style.display="none",2200)}
 function horloge(){const n=new Date();$("heure").textContent=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
 $("salut").textContent=n.getHours()<12?"Bonjour INJETECH":"Bonsoir INJETECH";$("date").textContent=`${JOURS[n.getDay()]} ${n.getDate()} ${MOIS[n.getMonth()]} ${n.getFullYear()}`}
 function construire(){
@@ -145,12 +145,12 @@ const CO={c:"#38bdf8",v:"#a78bfa",g:"#4ade80",a:"#fbbf24",r:"#ff4d4d",p:"#f472b6
 const SOON={x:1};
 const MENUS={
  Clients:["MENU CLIENTS",[["liste_clients","Liste des clients","c"],["credit_client","Crédit client","c"],["situation_client","Situation client","c"],["versements","Versements","c"],["","Nouveau versement","v"],["","Ajouter un client","v"]]],
- Ventes:["MENU VENTES",[["","Nouveau BL","c"],["","Nouvelle facture","c"],["historique_ventes","Historique des ventes","c"],["factures","Factures","c"],["recouvrement","Bons de recouvrement","v"],["commandes","Commandes","v"],["transporteurs","Transporteurs","v"]]],
- "Trésorerie":["MENU TRÉSORERIE",[["tresorerie","Journal des mouvements","v"],["comptages","Comptages de caisse","a"]]],
+ Ventes:["MENU VENTES",[["","Nouveau BL","c"],["","Nouvelle facture","c"],["historique_bl","Historique des BL","c"],["historique_ventes","Historique des ventes","c"],["factures","Factures","c"],["recouvrement","Bons de recouvrement","v"],["commandes","Commandes","v"],["transporteurs","Transporteurs","v"]]],
+ "Trésorerie":["MENU TRÉSORERIE",[["tresorerie","Journal des mouvements","v"],["depenses","Dépenses","v"],["comptages","Comptages de caisse","a"],["categories","Familles et catégories","c"]]],
  Production:["MENU PRODUCTION",[["stock_pf","Produit fini","g"],["","Nouvelle production","g"],["journal_production","Journal de production","g"],["bilan_production","Bilan de la production","g"],["jours_arret","Jours d'arrêt","g"]]],
  Achats:["MENU ACHATS",[["historique_achats","Achats d'intrants","g"],["stock_intrants","Stock des intrants","g"],["fournisseurs","Fournisseurs","g"],["situation_fournisseur","Situation fournisseur","g"]]],
  Inventaire:["INVENTAIRE",[["stock_pf","Produit fini","a"],["stock_intrants","Intrants","a"],["conso_rouleau","Consommation par rouleau","a"],["cout_intrants","Coût des intrants par rouleau","a"]]],
- RH:["MENU RH",[["@presence","✎ Saisir la présence","p"],["ouvriers","Ouvriers","a"],["presence","Présence","a"],["prets","Prêts ouvriers","a"],["salaires","Salaires du mois","a"],["injection","Unité injection","p"]]]};
+ RH:["MENU RH",[["@presence","✎ Saisir la présence","p"],["ouvriers","Ouvriers","a"],["presence","Présence","a"],["prets","Prêts ouvriers","a"],["salaires","Salaires du mois","a"],["journal_rh","Journal RH","a"],["injection","Unité injection","p"],["taches","Travaux à la tâche","g"]]]};
 const DIRECT={Articles:"catalogue",Statistiques:"statistiques",Enveloppes:"enveloppes",Commercial:"commercial","Bénéfice":"benefice",Bilan:"bilan",Capital:"capital"};
 const RHK=[["OUVRIERS","c"],["PRÉSENTS AUJOURD'HUI","v"],["SALAIRES DU MOIS","g"],["ABSENCES DU MOIS","r"]];
 let pile=[];
@@ -164,7 +164,7 @@ function ouvrirTuile(t){
  if(!D){info(t);return}
  if(MENUS[t])return aller(()=>menuVue(t));
  if(DIRECT[t])return aller(()=>pageVue(DIRECT[t]));
- if(t=="Impression")return aller(()=>vue(retour()+tete("Impression","")+'<div class="vide">Les PDF (BL, factures, situation client, salaires) arrivent dans la prochaine étape.</div>'));
+ if(t=="Impression")return aller(()=>impVue());
  if(t=="Tableau de bord")return aller(()=>vue(retour()+tete("Tableau de bord","")+'<div class="vide">Le Tableau de bord sera refait en même temps que celui du PC (9 pages).</div>'));
  info(t)}
 function menuVue(t){const[ti,l]=MENUS[t];let h=retour()+tete(ti,"Grisé = saisie, seulement sur le PC");
@@ -188,7 +188,7 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
  if(aDate)h+='<div class="fl">'+[["j","Jour"],["m","Mois"],["a","Année"],["t","Tout"]].map(([v,t])=>`<button class="${F.per==v?"on":""}" onclick="F.per='${v}';pageVue('${k}',1)">${t}</button>`).join("")+"</div>";
  h+=`<input class="rc" placeholder="Rechercher…" value="${esc(F.q)}" oninput="F.q=this.value;clearTimeout(F.t);F.t=setTimeout(()=>{pageVue('${k}',1);const e=document.querySelector('.rc');e.focus();e.setSelectionRange(99,99)},350)" aria-label="Rechercher">`;
  if(!L.length)h+='<div class="vide">Aucune ligne.</div>';
- else h+='<div class="tb"><table><tr>'+T.colonnes.map(c=>`<th>${esc(c[0])}</th>`).join("")+"</tr>"+L.slice(0,800).map(l=>`<tr class="${esc(l.t||"")}">`+l.v.map((v,i)=>`<td class="${["num","da","dec","pct"].includes((T.colonnes[i]||[])[1])?"n":""}">${esc(v)}</td>`).join("")+"</tr>").join("")+"</table></div>";
+ else h+='<div class="tb"><table><tr>'+T.colonnes.map(c=>`<th>${esc(c[0])}</th>`).join("")+"</tr>"+L.slice(0,800).map(l=>`<tr class="${esc(l.t||"")}" ${pdfDe(k,l)?`onclick='demPdf(${JSON.stringify(pdfDe(k,l)).replace(/'/g,"&#39;")})'`:""}>`+l.v.map((v,i)=>`<td class="${["num","da","dec","pct"].includes((T.colonnes[i]||[])[1])?"n":""}">${esc(v)}</td>`).join("")+"</tr>").join("")+"</table></div>";
  h+=`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, utilisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende):""}</div>`;
  vue(h)}
 // ---------- saisie de la présence ----------
@@ -249,8 +249,32 @@ function presRecap(){const nomDe=n=>{const p=PR();if(S.u=="g"&&n==p.gardien[0])r
  <div class="bt"><button class="s" onclick="${S.ferie=="ferme"?"presFerme()":"presHs()"}">Non, corriger</button>${err?"":`<button id="env" onclick="presEnvoyer()">Oui, enregistrer</button>`}</div>`)}
 async function presEnvoyer(){const b=$("env");b.disabled=true;b.textContent="Envoi…";
  const{error}=await sb.from("saisies_presence").insert({unite:S.u=="g"?"gaine":"injection",jour:S.jour,donnees:S.x});
- if(error){b.disabled=false;b.textContent="Oui, enregistrer";info("Envoi impossible ("+error.message+")");return}
+ if(error){b.disabled=false;b.textContent="Oui, enregistrer";info("Envoi impossible ("+error.message+")",1);return}
  vue(retour()+tete("Présence enregistrée","")+`<div class="q" style="border-color:#4ade80"><h2 style="color:#4ade80">✓ Présence du ${jf()} enregistrée</h2><p>Dès qu'INJESOFT est ouvert au bureau, le PC la récupère tout seul et l'enregistre comme une saisie du bureau.</p></div><div class="bt"><button onclick="presDebut()">Saisir un autre jour</button></div>`)}
+
+// ---------- lot 54 : PDF à la demande ----------
+const PDFMAP={factures:["facture",0],recouvrement:["br",0],liste_clients:["situation",1]};
+function pdfDe(k,l){if(l.pdf)return l.pdf;const m=PDFMAP[k];return m&&l.v[m[1]]?[m[0],l.v[m[1]]]:null}
+const TPDF={bl:"Bon de livraison",facture:"Facture",br:"Bon de recouvrement",situation:"Situation client",salaires:"Salaires du mois (gaine)",pointage_gaine:"Tableau de pointage gaine",pointage_injection:"Tableau de pointage injection"};
+async function demPdf(x){const[t,c]=x;const{error}=await sb.from("demandes_pdf").insert({type:t,cle:String(c)});
+ if(error){info("Demande impossible",1);return}aller(()=>impVue())}
+function cles(t){const P=D.pages||{},col=(k,i)=>((P[k]||{}).lignes||[]).map(l=>l.v[i]).filter(Boolean);
+ const n=new Date(),mois=[0,1,2].map(i=>{const d=new Date(n.getFullYear(),n.getMonth()-i,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`});
+ return t=="bl"?col("historique_bl",0):t=="facture"?col("factures",0):t=="br"?col("recouvrement",0):t=="situation"?col("liste_clients",1):mois}
+let impT="bl",impTimer=null;
+async function impVue(){clearTimeout(impTimer);
+ let h=retour()+tete("Impression","Le PDF est fabriqué par le PC du bureau (INJESOFT ouvert)")+`<div class="q"><h2>Quel document ?</h2>
+ <select onchange="impT=this.value;impVue()" aria-label="Document">${Object.entries(TPDF).map(([k,v])=>`<option value="${k}" ${k==impT?"selected":""}>${v}</option>`).join("")}</select>
+ <select id="impC" aria-label="Lequel">${cles(impT).slice(0,400).map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+ <div class="bt"><button onclick="demPdf([impT,$('impC').value])">Demander le PDF</button></div></div><div id="impL" class="lgd">Chargement…</div>`;
+ vue(h);
+ const{data}=await sb.from("demandes_pdf").select("*").order("id",{ascending:false}).limit(12);
+ const e=$("impL");if(!e)return;
+ const lb={en_attente:"⏳ le PC va le fabriquer",pret:"✓ prêt",erreur:"✗ erreur"};
+ e.innerHTML=(data&&data.length?"<b>Vos demandes :</b>":"Aucune demande.")+(data||[]).map(x=>`<div class="rp"><div><span>${esc(TPDF[x.type]||x.type)} — ${esc(x.cle)}<br><small>${lb[x.statut]||esc(x.statut)}${x.message?" : "+esc(x.message):""}</small></span>${x.statut=="pret"?`<button class="ret" onclick="ouvrirPdf('${esc(x.chemin)}')">Ouvrir</button>`:""}</div></div>`).join("");
+ if((data||[]).some(x=>x.statut=="en_attente"))impTimer=setTimeout(()=>{if($("impL"))impVue()},6000)}
+async function ouvrirPdf(c){const w=window.open("","_blank");const{data,error}=await sb.storage.from("pdf").createSignedUrl(c,900);
+ if(error||!data){w&&w.close();info("PDF introuvable",1);return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
 
 construire();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&($("page").style.display=="block"||$("vue").style.display=="block")){horloge();charger()}});
