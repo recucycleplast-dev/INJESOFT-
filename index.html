@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="INJESOFT">
+<meta name="theme-color" content="#04060f">
+<link rel="apple-touch-icon" href="icone.png">
+<title>INJESOFT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
+#page{position:relative;width:min(100vw,600px);margin:0 auto;--u:calc(min(100vw,600px)/1170)}
+#fond{display:block;width:100%}
+.a{position:absolute;white-space:nowrap}
+.heure{left:calc(var(--u)*40);top:calc(var(--u)*240);font-size:calc(var(--u)*150);font-weight:700}
+.salut{right:calc(var(--u)*40);top:calc(var(--u)*268);font-size:calc(var(--u)*60);font-weight:700;color:#38bdf8;text-shadow:0 0 12px rgba(56,189,248,.5)}
+.date{right:calc(var(--u)*40);top:calc(var(--u)*338);font-size:calc(var(--u)*38);color:#cbd5e1}
+.kv{font-size:calc(var(--u)*56);font-weight:700}
+.ks{font-size:calc(var(--u)*28);color:#94a3b8}
+.voy{left:calc(var(--u)*40);right:calc(var(--u)*40);top:calc(var(--u)*825);height:calc(var(--u)*170);border:2px solid;border-radius:calc(var(--u)*22);background:rgba(10,12,26,.8);padding:calc(var(--u)*20) calc(var(--u)*28);white-space:normal}
+.voy b{display:block;font-size:calc(var(--u)*40);margin-bottom:calc(var(--u)*8)}
+.voy span{display:block;font-size:calc(var(--u)*30);color:#d7dce8;line-height:1.3}
+.tuile{width:calc(var(--u)*262.5);height:calc(var(--u)*250);border-radius:calc(var(--u)*25)}
+.tuile:active{background:rgba(255,255,255,.12)}
+.al{left:calc(var(--u)*40);right:calc(var(--u)*40);top:calc(var(--u)*2205);height:calc(var(--u)*560);border:2px solid #ff4d4d;border-radius:calc(var(--u)*22);background:rgba(10,12,26,.8);box-shadow:0 0 14px rgba(255,77,77,.35);padding:calc(var(--u)*30);overflow-y:auto;white-space:normal}
+.al h3{font-size:calc(var(--u)*44);margin-bottom:calc(var(--u)*24)}
+.al .t{display:flex;justify-content:space-between;font-size:calc(var(--u)*28);font-weight:600;color:#828ca0;border-bottom:1px solid #26304a;padding-bottom:calc(var(--u)*8);margin:calc(var(--u)*18) 0 calc(var(--u)*10)}
+.al .l{display:flex;justify-content:space-between;font-size:calc(var(--u)*33);padding:calc(var(--u)*8) 0;color:#e2e8f0}
+.al .l b{font-weight:700}
+.btn{left:calc(var(--u)*40);right:calc(var(--u)*40);top:calc(var(--u)*2805);height:calc(var(--u)*95);border-radius:calc(var(--u)*19)}
+.btn:active{background:rgba(255,255,255,.12)}
+.pied{left:0;right:0;top:calc(var(--u)*2945);text-align:center;font-size:calc(var(--u)*26);color:#64748b}
+#msg{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#0f172a;border:1px solid #38bdf8;color:#f1f5f9;padding:12px 18px;border-radius:12px;font-size:15px;display:none;z-index:9;max-width:90vw;text-align:center}
+/* connexion */
+#cnx{display:none;min-height:100vh;padding:60px 24px;max-width:420px;margin:0 auto}
+#cnx img{width:90px;border-radius:12px;box-shadow:0 0 24px rgba(230,30,40,.5)}
+#cnx h1{font-size:26px;margin:22px 0 4px;text-shadow:0 0 10px rgba(56,189,248,.6)}
+#cnx p{color:#94a3b8;font-size:14px;margin-bottom:26px}
+#cnx input{width:100%;padding:14px;margin-bottom:12px;border-radius:12px;border:1.5px solid #38bdf8;background:#0a0c1a;color:#f1f5f9;font-size:17px}
+#cnx button{width:100%;padding:14px;margin-top:6px;border-radius:12px;font-size:17px;font-weight:600;color:#f1f5f9;background:#0a0c1a;border:1.5px solid #4ade80;box-shadow:0 0 10px rgba(74,222,128,.35)}
+#cnx button.sec{border-color:#a78bfa;box-shadow:0 0 10px rgba(167,139,250,.35)}
+#err{color:#ff4d4d;font-size:14px;min-height:20px;margin-top:12px}
+</style></head><body>
+<div id="cnx">
+  <img src="icone.png" alt="">
+  <h1>INJESOFT MOBILE</h1>
+  <p>Consultation de votre logiciel INJETECH</p>
+  <input id="em" type="email" placeholder="Adresse e-mail" autocomplete="username">
+  <input id="mp" type="password" placeholder="Mot de passe" autocomplete="current-password">
+  <button onclick="connecter()">Se connecter</button>
+  <button class="sec" onclick="creer()">Créer mon compte</button>
+  <div id="err"></div>
+</div>
+<div id="page" style="display:none">
+  <img id="fond" src="fond.jpg" alt="">
+  <div class="a heure" id="heure"></div>
+  <div class="a salut" id="salut"></div>
+  <div class="a date" id="date"></div>
+  <div id="kpi"></div>
+  <div class="a voy" id="voy"></div>
+  <div id="tuiles"></div>
+  <div class="a al" id="al"></div>
+  <div class="a btn" onclick="info('Journal des opérations')"></div>
+  <div class="a pied" id="pied"></div>
+</div>
+<div id="msg"></div>
+<script>
+const URL_SB="https://ubxgospzvwhjnhfoxstv.supabase.co", CLE="sb_publishable_5MiseOlCOUqdpwyxG53jfw_MdLmoK66";
+const sb=supabase.createClient(URL_SB,CLE);
+const $=id=>document.getElementById(id);
+const u=v=>`calc(var(--u)*${v})`;
+const TUILES=["Clients","Ventes","Articles","Impression","Statistiques","Trésorerie","Enveloppes","Commercial","Bénéfice","Bilan","Production","Achats","Capital","Inventaire","Tableau de bord","RH"];
+const JOURS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const fmt=x=>Math.round(x||0).toLocaleString("fr-FR").replace(/ | |,/g," ");
+const da=x=>fmt(x)+" DA";
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function info(t){const m=$("msg");m.textContent=t+" : page bientôt disponible";m.style.display="block";clearTimeout(info.t);info.t=setTimeout(()=>m.style.display="none",2200)}
+function horloge(){const n=new Date();$("heure").textContent=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+$("salut").textContent=n.getHours()<12?"Bonjour INJETECH":"Bonsoir INJETECH";$("date").textContent=`${JOURS[n.getDay()]} ${n.getDate()} ${MOIS[n.getMonth()]} ${n.getFullYear()}`}
+function construire(){
+ let h="";TUILES.forEach((t,i)=>{const r=Math.floor(i/4),c=i%4;h+=`<div class="a tuile" style="left:${u(40+c*282.5)};top:${u(1105+r*270)}" onclick="info('${t}')"></div>`});$("tuiles").innerHTML=h;
+ horloge();setInterval(horloge,15000)}
+function afficher(c,quand,exemple){
+ const kv=[[da(c.ventes_jour),`${c.nb_jour} bon(s) aujourd'hui`],[da(c.ventes_mois),`${c.nb_mois} bon(s) ce mois`],[da(c.encaisse_jour),`dont chèques : ${da(c.dont_cheques)}`],[da(c.credit_total),`${c.nb_debiteurs} client(s) débiteur(s)`]];
+ let h="";kv.forEach(([v,s],i)=>{const r=Math.floor(i/2),cc=i%2,x=64+cc*565,y=407+r*209;h+=`<div class="a kv" style="left:${u(x)};top:${u(y+52)}">${esc(v)}</div><div class="a ks" style="left:${u(x)};top:${u(y+135)}">${esc(s)}</div>`});$("kpi").innerHTML=h;
+ const nb=c.nb_commandes||0,col=nb==0?"#4ade80":nb<=2?"#fbbf24":"#ff4d4d";
+ let l2="Aucune commande à livrer";if(nb&&c.commande_ancienne){const[cl,w,j]=c.commande_ancienne;l2=`Plus ancienne : il y a ${j} j<br>${esc((cl||"").slice(0,30))}${w?" ("+esc(w)+")":""}`}else if(nb)l2="Plus ancienne : —";
+ const v=$("voy");v.style.borderColor=col;v.style.boxShadow=`0 0 14px ${col}88`;v.innerHTML=`<b style="color:${col}">COMMANDES EN ATTENTE : ${nb}</b><span>${l2}</span>`;
+ const na=c.nb_alarmes||0;let a=`<h3 style="color:${na?"#ff4d4d":"#4ade80"}">ALARMES STOCK : ${na}</h3>`;
+ for(const[t,lig]of[["GAINE (ROULEAUX)",c.alarmes_gaine||[]],["INTRANTS",c.alarmes_intrants||[]]]){a+=`<div class="t"><span>${t}</span><span>stock / min</span></div>`;
+  for(const[n,val,e]of lig){const cl=e=="R"?"#ff4d4d":e=="G"?"#4ade80":"#94a3b8";a+=`<div class="l"><span><span style="color:${cl}">●</span>&nbsp; ${esc(n)}</span><b style="color:${cl}">${esc(val)}</b></div>`}}
+ $("al").innerHTML=a;
+ $("pied").textContent=exemple?"EXEMPLE : le PC n'a encore rien envoyé":"Données envoyées par le PC le "+new Date(quand).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});
+}
+const EXEMPLE={ventes_jour:1245600,nb_jour:4,ventes_mois:18930400,nb_mois:61,encaisse_jour:860000,dont_cheques:300000,credit_total:7412350,nb_debiteurs:23,nb_commandes:2,commande_ancienne:["Exemple Client","Blida",3],nb_alarmes:3,alarmes_gaine:[["ICTA Ø16","40 / 100","R"],["ICTA Ø20","320 / 100","G"],["ICTA Ø25","60 / 80","R"]],alarmes_intrants:[["PEHD 5502 vierge","1 200 / 2 000","R"],["Cellophane","85 / 50","G"]]};
+async function charger(){
+ const{data,error}=await sb.from("instantane").select("donnees,maj").eq("id",1).maybeSingle();
+ if(error){info("Erreur de lecture");return}
+ if(!data)afficher(EXEMPLE,null,true);else afficher(data.donnees.accueil||data.donnees,data.maj,false)}
+function montrerAccueil(){$("cnx").style.display="none";$("page").style.display="block";charger()}
+async function connecter(){$("err").textContent="";const{error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("mp").value});
+ if(error)$("err").textContent="Connexion refusée : vérifiez l'e-mail et le mot de passe.";else montrerAccueil()}
+async function creer(){$("err").textContent="";const em=$("em").value.trim(),mp=$("mp").value;
+ if(!em||mp.length<8){$("err").textContent="Tapez votre e-mail et un mot de passe d'au moins 8 caractères.";return}
+ const{data,error}=await sb.auth.signUp({email:em,password:mp});
+ if(error){$("err").textContent="Création refusée : "+error.message;return}
+ if(data.session)montrerAccueil();else $("err").style.color="#4ade80",$("err").textContent="Compte créé. Ouvrez l'e-mail de Supabase, touchez le lien de confirmation, puis revenez ici et touchez « Se connecter »."}
+construire();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("page").style.display=="block"){horloge();charger()}});
+sb.auth.getSession().then(({data})=>{if(data.session)montrerAccueil();else $("cnx").style.display="block"});
+</script></body></html>
