@@ -94,7 +94,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a al" id="al"></div>
   <div class="a btn" onclick="info('Journal des opérations')"></div>
   <div class="a pied" id="pied"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v6</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v7</div>
 </div>
 <div id="vue"></div>
 <div id="msg"></div>
@@ -202,10 +202,14 @@ function presDebut(){S={};vue(retour()+tete("Saisir la présence","Mêmes questi
 async function histo(){const{data}=await sb.from("saisies_presence").select("unite,jour,statut,message").order("id",{ascending:false}).limit(8);if(!data||!data.length)return;
  const lb={en_attente:"⏳ en attente du PC",enregistre:"✓ enregistrée au PC",a_confirmer:"⚠ à confirmer au bureau",refuse:"✗ refusée",ignore:"— saisie du PC gardée"};
  $("hist").innerHTML="<b>Dernières saisies :</b><br>"+data.map(x=>`${esc(x.unite)} ${esc(x.jour.slice(8,10)+"/"+x.jour.slice(5,7))} : ${lb[x.statut]||esc(x.statut)}${x.statut=="refuse"?" ("+esc(x.message||"")+")":""}`).join("<br>")}
-function presJour(){const n=new Date();S.jour=S.jour||`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
- const dj=(S.u=="g"?PR().deja_gaine:PR().deja_injection)||[];const fer=PR().feries[S.jour];
+async function presJour(){const n=new Date();S.jour=S.jour||`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+ const dj=(S.u=="g"?PR().deja_gaine:PR().deja_injection)||{};const fer=PR().feries[S.jour];
+ let avis="";const pc=Array.isArray(dj)?(dj.includes(S.jour)?["PC",""]:null):dj[S.jour];
+ if(pc)avis=`⚠ La présence de ce jour est DÉJÀ SAISIE ${pc[0]=="téléphone"?"sur le TÉLÉPHONE":"sur le PC"}${pc[1]?" ("+esc(pc[1])+")":""}. Si vous continuez, au bureau INJESOFT vous demandera laquelle garder.`;
+ else{try{const{data}=await sb.from("saisies_presence").select("cree,statut").eq("unite",S.u=="g"?"gaine":"injection").eq("jour",S.jour).in("statut",["en_attente","a_confirmer","enregistre"]).order("id",{ascending:false}).limit(1);
+  if(data&&data.length)avis=`⚠ La présence de ce jour est DÉJÀ SAISIE sur le TÉLÉPHONE (le ${new Date(data[0].cree).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}). Si vous continuez, au bureau INJESOFT vous demandera laquelle garder.`}catch(e){}}
  vue(retour()+tete("Présence "+(S.u=="g"?"GAINE":"INJECTION"),"")+`<div class="q"><h2>Présence de quel jour ?</h2><input class="ch" type="date" value="${S.jour}" onchange="S.jour=this.value;presJour()" aria-label="Jour">
- ${dj.includes(S.jour)?'<p style="color:#fbbf24">⚠ Ce jour est DÉJÀ saisi au PC : au bureau, INJESOFT vous demandera laquelle garder.</p>':""}
+ ${avis?`<p style="color:#fbbf24">${avis}</p>`:""}
  ${fer?`<p style="color:#fbbf24">JOUR FÉRIÉ (${esc(fer)}) : l'usine a-t-elle TRAVAILLÉ ?</p><div class="bt"><button onclick="S.ferie='travaille';presAbs()">OUI, travaillé</button><button class="s" onclick="S.ferie='ferme';presFerme()">NON, fermée</button></div>`:`<div class="bt"><button onclick="S.ferie=null;presAbs()">Suivant</button></div>`}</div>`)}
 function presFerme(){S.etape=presFerme;const p=PR();const g=S.u=="g"?[[p.gardien[0],p.gardien[1]+" (gardien)"]]:[];S.payes=S.payes||[];
  const L=[...liste().map(x=>[x[0],x[1]]),...g];
