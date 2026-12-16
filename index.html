@@ -96,7 +96,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a al" id="al"></div>
   <div class="a btn" onclick="info('Journal des opérations')"></div>
   <div class="a pied" id="pied"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v10</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v11</div>
 </div>
 <div id="vue"></div>
 <div id="msg"></div>
@@ -316,7 +316,7 @@ function lireForm(){document.querySelectorAll("[data-f]").forEach(e=>{const[k,i,
 function chg(e){lireForm();const[k,i,c]=(e.dataset.f||"").split(":");if(c=="article"||c=="tarif"){FM.lignes[+i].prix=prixDe(FM.lignes[+i].article,FM.lignes[+i].tarif)}formDessin(true)}
 function formDessin(garder){const V=VT(),bl=FM.t=="bl",T=totaux();const y=scrollY;
  const opt=(l,v)=>l.map(x=>`<option ${x==v?"selected":""}>${esc(x)}</option>`).join("");
- let h=retour()+tete((FM.edit?"Modifier ":"Nouveau ")+(bl?"BL":"facture")+(FM.edit?" "+FM.edit:""),FM.edit?"Le numéro ne change pas":"Numéro donné par le PC (les numéros se suivent)")+
+ let h=retour()+tete((FM.edit?"Modifier ":"Nouveau ")+(bl?"BL":"facture")+(FM.edit?" "+FM.edit:""),FM.edit?"Le numéro ne change pas":"Numéro donné tout de suite (les numéros se suivent, PC et iPhone)")+
  `<div class="q"><label class="lb">Date</label><input class="ch" type="date" data-f="date" value="${esc(FM.date)}" onchange="chg(this)">
  <label class="lb">Client</label><input class="ch" list="dlc" data-f="client" value="${esc(FM.client)}" onchange="chg(this)" placeholder="tapez quelques lettres"><datalist id="dlc">${V.clients.map(c=>`<option value="${esc(c[0])}">`).join("")}</datalist></div>
  <div class="q"><h2>Articles ${bl?"":"(prix HT)"}</h2>`+FM.lignes.map((l,i)=>{const st=V.stock[l.article];return `<div style="border-top:1px solid #1c2540;padding-top:8px;margin-top:8px">
@@ -349,8 +349,16 @@ function formRecap(){const V=VT(),bl=FM.t=="bl",T=totaux();const err=[],av=[];
  <p><b>Total : ${fmt(T.tot)} DA · Reste : ${fmt(T.reste)} DA</b></p>${err.map(e=>`<p style="color:#ff4d4d">✗ ${esc(e)}</p>`).join("")}${av.map(e=>`<p style="color:#fbbf24">⚠ ${esc(e)}</p>`).join("")}</div>
  <div class="bt"><button class="s" onclick="formDessin()">Corriger</button>${err.length?"":`<button id="fenv" onclick="formEnvoyer()">${av.length?"Enregistrer quand même":"Oui, enregistrer"}</button>`}</div>`)}
 async function formEnvoyer(){const b=$("fenv");b.disabled=true;b.textContent="Envoi…";const x=Object.assign({},FM);delete x.t;delete x.edit;x.lignes=FM.lignes.filter(l=>l.article);
+ if(!FM.edit){try{x.numero_donne=await numeroCommun(FM.t,x.date)}catch(e){b.disabled=false;b.textContent="Oui, enregistrer";info("Pas d'Internet : impossible de prendre un numéro",1);return}}
  const{data,error}=await sb.from("ventes_distance").insert({type:FM.t,numero:FM.edit||null,donnees:x}).select("id").single();
- if(error){b.disabled=false;b.textContent="Oui, enregistrer";info("Envoi impossible ("+error.message+")",1);return}attente(data.id)}
+ if(error){b.disabled=false;b.textContent="Oui, enregistrer";info("Envoi impossible ("+error.message+")",1);return}
+ if(FM.t=="bl"){try{const T=totaux();const blob=await pdfBL(FM.edit||x.numero_donne,x,T);const nm=FM.edit||x.numero_donne;
+  PDFB={t:"bl",n:nm,url:URL.createObjectURL(blob),f:new File([blob],nm+".pdf",{type:"application/pdf"})};
+  sb.storage.from("pdf").upload(stable("bl",nm),blob,{upsert:true,contentType:"application/pdf"})}catch(e){PDFB=null}}
+ enregistreVue(data.id,FM.edit||x.numero_donne)}
+function enregistreVue(id,n){const bl=FM.t=="bl";vue(retour()+tete(bl?"Bon de livraison":"Facture","")+`<div class="q" style="border-color:#4ade80"><h2 style="color:#4ade80">✓ ${esc(n)}</h2><p>${FM.edit?"Modification envoyée.":"Numéro donné tout de suite."} Le PC l'enregistrera (stock, crédit client…) dès qu'INJESOFT sera ouvert.</p><span class="bdg tel">${FM.edit?"Modifié":"Créé"} sur l'iPhone</span></div>
+ <div class="bt" style="flex-direction:column">${bl&&PDFB?`<button class="s" onclick="voirPdf()">Voir le PDF</button><button style="border-color:#25d366;background:#0f3b22" onclick="partager()">Envoyer le PDF par WhatsApp</button>`:`<div class="lgd">${bl?"":"Le PDF de la facture sera fait par le PC (dès qu'INJESOFT est ouvert)."}</div>`}
+ <button class="s" onclick="aller(()=>attente(${id}))">Suivi au PC</button></div>`)}
 async function attente(id){const{data}=await sb.from("ventes_distance").select("*").eq("id",id).single();if(!data)return;
  const bl=data.type=="bl";let h=retour()+tete(bl?"Bon de livraison":"Facture","");
  if(data.statut=="enregistre"){h+=`<div class="q" style="border-color:#4ade80"><h2 style="color:#4ade80">✓ ${esc(data.numero_attribue)} enregistré${bl?"":"e"} au PC</h2><p>${esc(data.message||"")}</p><span class="bdg tel">${data.numero?"Modifié":"Créé"} sur l'iPhone</span></div>
@@ -361,6 +369,36 @@ async function attente(id){const{data}=await sb.from("ventes_distance").select("
  setTimeout(()=>{if($("vue").style.display=="block"&&$("vue").innerHTML.includes("en attente du PC"))attente(id)},6000)}
 async function enAttenteHtml(t){const{data}=await sb.from("ventes_distance").select("id,type,numero,statut,numero_attribue,message,cree,donnees").eq("type",t).in("statut",["en_attente","refuse"]).order("id",{ascending:false}).limit(10);
  if(!data||!data.length)return"";return '<div class="q" style="border-color:#fbbf24"><h2>Saisis sur l\'iPhone</h2>'+data.map(x=>`<p onclick="aller(()=>attente(${x.id}))">${x.statut=="refuse"?"✗ refusé":"⏳ en attente du PC"} — ${esc(x.numero||"nouveau")} · ${esc(x.donnees.client||"")}</p>`).join("")+"</div>"}
+// ---------- lot 57 : numéro tout de suite + PDF du BL fait par l'iPhone ----------
+async function numeroCommun(t,date){const an=date.slice(0,4),pre=(t=="bl"?"BL-":"FA-")+an;const V=VT();
+ const loc=Object.keys(t=="bl"?V.bl:V.factures).filter(n=>n.startsWith(pre+"-")).map(n=>parseInt(n.split("-").pop())||0);
+ const{data,error}=await sb.rpc("prendre_numero",{p_serie:pre,p_min:Math.max(0,...loc)});if(error)throw error;return `${pre}-${String(data).padStart(4,"0")}`}
+let jsPdfP=null;
+function chargerJsPdf(){if(window.jspdf)return Promise.resolve();if(jsPdfP)return jsPdfP;jsPdfP=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=ok;s.onerror=ko;document.head.appendChild(s)});return jsPdfP}
+const f2=x=>Math.round(x||0).toLocaleString("fr-FR").replace(/\s/g," ");
+async function pdfBL(numero,x,T){await chargerJsPdf();const{jsPDF}=window.jspdf;const c=new jsPDF({unit:"mm",format:"a4"});const L=210,g=15,d=195;
+ const cl=VT().clients.find(k=>k[0]==x.client)||[x.client,"","","",0];
+ let y=20;[["SARL INJETECH",16,1],["FABRICATION D'ARTICLE EN PLASTIQUE",10,1],["ZONE D'ACTIVITE KHMISTI SECTION 01 GROUPE DE PROPRIETE 246 248",8.5,0],["Tél : 07 93 19 57 29  /  05 60 95 29 43",9,0]].forEach(([t,s,b])=>{c.setFont("helvetica",b?"bold":"normal");c.setFontSize(s);c.text(t,g,y);y+=s*0.45+2.2});
+ const lx=d-42,ly=15;c.setFillColor(214,26,38);c.roundedRect(lx,ly,18,18,2,2,"F");c.setTextColor(255);c.setFont("helvetica","bold");c.setFontSize(28);c.text("iN",lx+9,ly+12.6,{align:"center"});
+ c.setFillColor(0);c.rect(lx+18,ly+18-6.1,24.3,6.1,"F");c.setFontSize(11);c.text("jeTech",lx+19.5,ly+18-1.6);c.setTextColor(0);
+ c.setDrawColor(214,26,38);c.setLineWidth(0.42);c.line(g,44,d,44);
+ y=56;c.setFont("helvetica","bold");c.setFontSize(18);c.text("BON DE LIVRAISON",g,y);
+ const inf=[["N° :",numero],["DATE :",x.date.split("-").reverse().join("/")],["PAIEMENT :",x.mode]];let yy=y+8;inf.forEach(([a,b])=>{c.setFont("helvetica","normal");c.setFontSize(10);c.text(a,g,yy);c.setFont("helvetica","bold");c.setFontSize(11);c.text(String(b),g+24,yy);yy+=6});
+ const bx=L/2+2,bw=d-bx;c.setDrawColor(154,163,175);c.setLineWidth(0.2);c.roundedRect(bx,y-6,bw,30,2,2);yy=y;
+ [["DESTINATAIRE :",cl[0]],["ADRESSE :",cl[3]],["TEL :",cl[2]]].forEach(([a,b])=>{c.setFont("helvetica","normal");c.setFontSize(9);c.text(a,bx+4,yy);c.setFont("helvetica","bold");c.setFontSize(10.5);c.text(c.splitTextToSize(String(b||""),bw-33)[0]||"",bx+30,yy);yy+=8.5});
+ const top=y+34,hl=7.5,cols=[["N°",12,"c"],["DÉSIGNATION",82,"g"],["QTÉ",22,"d"],["PRIX/U",30,"d"],["TOTAL",d-g-146,"d"]];
+ c.setFillColor(0);c.rect(g,top,d-g,hl,"F");c.setTextColor(255);c.setFont("helvetica","bold");c.setFontSize(9.5);let xx=g;cols.forEach(([t,w])=>{c.text(t,xx+w/2,top+hl-2.4,{align:"center"});xx+=w});c.setTextColor(0);
+ const L2=x.lignes,n=Math.max(12,L2.length);c.setFont("helvetica","normal");
+ for(let i=0;i<n;i++){const yb=top+hl*(i+1);if(i%2){c.setFillColor(238,241,245);c.rect(g,yb,d-g,hl,"F")}
+  if(i<L2.length){const l=L2[i];const v=[String(i+1),l.article,f2(num(l.quantite)),num(l.prix).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\s/g," "),f2(num(l.quantite)*num(l.prix))];xx=g;
+   cols.forEach(([t,w,al],j)=>{const ty=yb+hl-2.4;if(al=="c")c.text(v[j],xx+w/2,ty,{align:"center"});else if(al=="d")c.text(v[j],xx+w-2.5,ty,{align:"right"});else c.text(v[j].slice(0,52),xx+2.5,ty);xx+=w})}}
+ const bas=top+hl*(n+1);c.setDrawColor(154,163,175);c.rect(g,top,d-g,hl*(n+1));xx=g;cols.slice(0,-1).forEach(([t,w])=>{xx+=w;c.line(xx,top,xx,bas)});
+ y=bas+9;c.setFontSize(10);c.text("Nombre de produits :",g,y);c.text("Qté de produits :",g,y+6);c.setFont("helvetica","bold");c.setFontSize(10.5);c.text(String(L2.length),g+38,y);c.text(f2(T.rl),g+38,y+6);
+ const anc=cl[4]||0;const tot=[["REMISE :",T.rem,0],["TOTAL :",T.tot,1],["RÉGLÉ :",num(x.versement),0],["RESTE :",T.reste,1],null,["ANCIEN SOLDE :",anc,0],["NOUVEAU SOLDE :",anc+T.reste,1]];
+ tot.forEach(it=>{if(!it){y+=3;return}c.setFont("helvetica",it[2]?"bold":"normal");c.setFontSize(it[2]?11:10);c.text(it[0],d-75,y);c.text(f2(it[1])+" DA",d,y,{align:"right"});y+=6.5});
+ const ys=297-32;c.setFont("helvetica","bold");c.setFontSize(10);c.text("Réceptionné par, date et signature",g,ys);c.text("Service commercial",d,ys,{align:"right"});c.line(g,ys+18,g+75,ys+18);c.line(d-60,ys+18,d,ys+18);
+ c.setFont("helvetica","normal");c.setFontSize(7);c.setTextColor(107,114,128);c.text(`${numero}  -  imprimé par INJESOFT`,L/2,297-8,{align:"center"});
+ return c.output("blob")}
 
 construire();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&($("page").style.display=="block"||$("vue").style.display=="block")){horloge();charger()}});
