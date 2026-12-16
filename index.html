@@ -45,6 +45,33 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
 #cnx button{width:100%;padding:14px;margin-top:6px;border-radius:12px;font-size:17px;font-weight:600;color:#f1f5f9;background:#0a0c1a;border:1.5px solid #4ade80;box-shadow:0 0 10px rgba(74,222,128,.35)}
 #cnx button.sec{border-color:#a78bfa;box-shadow:0 0 10px rgba(167,139,250,.35)}
 #err{color:#ff4d4d;font-size:14px;min-height:20px;margin-top:12px}
+#vue{display:none;max-width:600px;margin:0 auto;padding:14px 12px 60px;min-height:100vh}
+#vue .ret{border:1.5px solid #38bdf8;background:#0a0c1a;color:#f1f5f9;border-radius:10px;padding:9px 14px;font-size:15px;min-height:44px;margin-bottom:10px}
+#vue header{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+#vue .lg{background:#c62828;color:#fff;font-weight:800;font-size:20px;border-radius:8px;padding:3px 8px;box-shadow:0 0 12px #e61e2880}
+#vue h1{font-size:18px}#vue .st{font-size:12px;color:#94a3b8}
+.gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.ti{background:#0a0c1a;border:1.5px solid;border-radius:13px;min-height:86px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;text-align:center;padding:8px}
+.ti:active{background:#ffffff1f}.ti.off{opacity:.35}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.kc{background:#0a0c1a;border:1.5px solid;border-radius:12px;padding:10px}.kc b{display:block;font-size:11px}.kc span{display:block;font-size:18px;font-weight:700;margin-top:3px}.kc i{font-style:normal;font-size:11px;color:#94a3b8}
+.fl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fl button{border:1px solid #334155;border-radius:20px;padding:6px 12px;font-size:14px;color:#cbd5e1;background:none;min-height:36px}.fl button.on{border-color:#38bdf8;color:#38bdf8}
+#vue select,#vue input.rc,#vue input.ch{width:100%;background:#0a0c1a;border:1.5px solid #334155;border-radius:10px;color:#f1f5f9;padding:10px;font-size:16px;margin-bottom:10px}
+.tb{overflow-x:auto;border:1.5px solid #26304a;border-radius:12px;background:#0a0c1a}
+.tb table{border-collapse:collapse;font-size:13px;white-space:nowrap;width:100%}
+.tb th{background:#111a33;color:#cbd5e1;text-align:left;padding:8px;font-weight:600}
+.tb td{padding:8px;border-top:1px solid #1c2540}.tb td.n{text-align:right}
+.tb tr.rouge td{color:#ff6b6b}.tb tr.vert td{color:#4ade80}.tb tr.ambre td{color:#fbbf24}.tb tr.total td,.tb tr.tot td{font-weight:700;color:#fbbf24}
+.lgd{font-size:12px;color:#94a3b8;margin-top:8px}
+.rp h3{font-size:15px;color:#38bdf8;margin:14px 0 6px}.rp div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #1c2540;font-size:14px}.rp div.sous{color:#94a3b8;padding-left:12px;font-size:13px}.rp div.total{font-weight:700;color:#fbbf24}
+.q{background:#0a0c1a;border:1.5px solid #38bdf8;border-radius:14px;padding:16px;margin-bottom:14px}
+.q h2{font-size:17px;margin-bottom:10px}.q p{font-size:14px;color:#cbd5e1;margin-bottom:10px}
+.nm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nm button{border:1.5px solid #334155;border-radius:11px;padding:11px 10px;min-height:48px;background:#0d1224;color:#f1f5f9;font-size:15px;text-align:left}
+.nm button b{color:#94a3b8;margin-right:6px}.nm button.on{border-color:#ff4d4d;background:#2a0d12}.nm.v button.on{border-color:#4ade80;background:#0d2a17}.nm.a button.on{border-color:#fbbf24;background:#2a220d}
+.bt{display:flex;gap:10px;margin-top:6px}.bt button{flex:1;min-height:48px;border-radius:12px;font-size:16px;font-weight:600;color:#f1f5f9;background:#0a0c1a;border:1.5px solid #4ade80}.bt button.s{border-color:#475569;color:#cbd5e1}
+.vide{color:#94a3b8;text-align:center;padding:30px 10px}
 </style></head><body>
 <div id="cnx">
   <img src="icone.png" alt="">
@@ -67,8 +94,9 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a al" id="al"></div>
   <div class="a btn" onclick="info('Journal des opérations')"></div>
   <div class="a pied" id="pied"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v5</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v6</div>
 </div>
+<div id="vue"></div>
 <div id="msg"></div>
 <script>
 const URL_SB="https://ubxgospzvwhjnhfoxstv.supabase.co", CLE="sb_publishable_5MiseOlCOUqdpwyxG53jfw_MdLmoK66";
@@ -84,7 +112,7 @@ function info(t){const m=$("msg");m.textContent=t+" : page bientôt disponible";
 function horloge(){const n=new Date();$("heure").textContent=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
 $("salut").textContent=n.getHours()<12?"Bonjour INJETECH":"Bonsoir INJETECH";$("date").textContent=`${JOURS[n.getDay()]} ${n.getDate()} ${MOIS[n.getMonth()]} ${n.getFullYear()}`}
 function construire(){
- let h="";TUILES.forEach((t,i)=>{const r=Math.floor(i/4),c=i%4;h+=`<div class="a tuile" style="left:${u(40+c*282.5)};top:${u(1105+r*270)}" onclick="info('${t}')"></div>`});$("tuiles").innerHTML=h;
+ let h="";TUILES.forEach((t,i)=>{const r=Math.floor(i/4),c=i%4;h+=`<div class="a tuile" style="left:${u(40+c*282.5)};top:${u(1105+r*270)}" onclick="ouvrirTuile('${t}')"></div>`});$("tuiles").innerHTML=h;
  horloge();setInterval(horloge,15000)}
 function afficher(c,quand,exemple){
  const kv=[[da(c.ventes_jour),`${c.nb_jour} bon(s) aujourd'hui`],[da(c.ventes_mois),`${c.nb_mois} bon(s) ce mois`],[da(c.encaisse_jour),`dont chèques : ${da(c.dont_cheques)}`],[da(c.credit_total),`${c.nb_debiteurs} client(s) débiteur(s)`]];
@@ -102,7 +130,7 @@ const EXEMPLE={ventes_jour:1245600,nb_jour:4,ventes_mois:18930400,nb_mois:61,enc
 async function charger(){
  const{data,error}=await sb.from("instantane").select("donnees,maj").eq("id",1).maybeSingle();
  if(error){info("Erreur de lecture");return}
- if(!data)afficher(EXEMPLE,null,true);else afficher(data.donnees.accueil||data.donnees,data.maj,false)}
+ if(!data)afficher(EXEMPLE,null,true);else{D=data.donnees;afficher(D.accueil||D,data.maj,false)}}
 function montrerAccueil(){$("cnx").style.display="none";$("page").style.display="block";charger()}
 async function connecter(){$("err").textContent="";const{error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("mp").value});
  if(error)$("err").textContent="Connexion refusée : vérifiez l'e-mail et le mot de passe.";else montrerAccueil()}
@@ -111,7 +139,116 @@ async function creer(){$("err").textContent="";const em=$("em").value.trim(),mp=
  const{data,error}=await sb.auth.signUp({email:em,password:mp});
  if(error){$("err").textContent="Création refusée : "+error.message;return}
  if(data.session)montrerAccueil();else $("err").style.color="#4ade80",$("err").textContent="Compte créé. Ouvrez l'e-mail de Supabase, touchez le lien de confirmation, puis revenez ici et touchez « Se connecter »."}
+// ---------- lot 52 : pages des tuiles + saisie de la présence ----------
+let D=null;
+const CO={c:"#38bdf8",v:"#a78bfa",g:"#4ade80",a:"#fbbf24",r:"#ff4d4d",p:"#f472b6"};
+const SOON={x:1};
+const MENUS={
+ Clients:["MENU CLIENTS",[["liste_clients","Liste des clients","c"],["credit_client","Crédit client","c"],["situation_client","Situation client","c"],["versements","Versements","c"],["","Nouveau versement","v"],["","Ajouter un client","v"]]],
+ Ventes:["MENU VENTES",[["","Nouveau BL","c"],["","Nouvelle facture","c"],["historique_ventes","Historique des ventes","c"],["factures","Factures","c"],["recouvrement","Bons de recouvrement","v"],["commandes","Commandes","v"],["transporteurs","Transporteurs","v"]]],
+ "Trésorerie":["MENU TRÉSORERIE",[["tresorerie","Journal des mouvements","v"],["comptages","Comptages de caisse","a"]]],
+ Production:["MENU PRODUCTION",[["stock_pf","Produit fini","g"],["","Nouvelle production","g"],["journal_production","Journal de production","g"],["bilan_production","Bilan de la production","g"],["jours_arret","Jours d'arrêt","g"]]],
+ Achats:["MENU ACHATS",[["historique_achats","Achats d'intrants","g"],["stock_intrants","Stock des intrants","g"],["fournisseurs","Fournisseurs","g"],["situation_fournisseur","Situation fournisseur","g"]]],
+ Inventaire:["INVENTAIRE",[["stock_pf","Produit fini","a"],["stock_intrants","Intrants","a"],["conso_rouleau","Consommation par rouleau","a"],["cout_intrants","Coût des intrants par rouleau","a"]]],
+ RH:["MENU RH",[["@presence","✎ Saisir la présence","p"],["ouvriers","Ouvriers","a"],["presence","Présence","a"],["prets","Prêts ouvriers","a"],["salaires","Salaires du mois","a"],["injection","Unité injection","p"]]]};
+const DIRECT={Articles:"catalogue",Statistiques:"statistiques",Enveloppes:"enveloppes",Commercial:"commercial","Bénéfice":"benefice",Bilan:"bilan",Capital:"capital"};
+const RHK=[["OUVRIERS","c"],["PRÉSENTS AUJOURD'HUI","v"],["SALAIRES DU MOIS","g"],["ABSENCES DU MOIS","r"]];
+let pile=[];
+function vue(h){$("page").style.display="none";$("vue").style.display="block";$("vue").innerHTML=h;scrollTo(0,0)}
+function accueilVue(){pile=[];$("vue").style.display="none";$("page").style.display="block"}
+function tete(t,s){return `<header><span class="lg">iN</span><div><h1>${esc(t)}</h1><div class="st">${esc(s||"")}</div></div></header>`}
+function retour(){return `<button class="ret" onclick="arriere()">← ${pile.length>1?"Retour":"Accueil"}</button>`}
+function arriere(){pile.pop();const p=pile.pop();if(!p)accueilVue();else p()}
+function aller(f){pile.push(f);f()}
+function ouvrirTuile(t){
+ if(!D){info(t);return}
+ if(MENUS[t])return aller(()=>menuVue(t));
+ if(DIRECT[t])return aller(()=>pageVue(DIRECT[t]));
+ if(t=="Impression")return aller(()=>vue(retour()+tete("Impression","")+'<div class="vide">Les PDF (BL, factures, situation client, salaires) arrivent dans la prochaine étape.</div>'));
+ if(t=="Tableau de bord")return aller(()=>vue(retour()+tete("Tableau de bord","")+'<div class="vide">Le Tableau de bord sera refait en même temps que celui du PC (9 pages).</div>'));
+ info(t)}
+function menuVue(t){const[ti,l]=MENUS[t];let h=retour()+tete(ti,"Grisé = saisie, seulement sur le PC");
+ if(t=="RH"&&D.pages.rh_cartes)h+='<div class="kp">'+D.pages.rh_cartes.map((x,i)=>`<div class="kc" style="border-color:${CO[RHK[i][1]]}"><b style="color:${CO[RHK[i][1]]}">${RHK[i][0]}</b><span>${esc(x[0])}</span><i>${esc(x[1])}</i></div>`).join("")+"</div>";
+ h+='<div class="gr">'+l.map(([k,n,c])=>`<div class="ti${k?"":" off"}" style="border-color:${CO[c]};box-shadow:0 0 8px ${CO[c]}40" ${k?`onclick="tuileMenu('${k}')"`:""}>${esc(n)}</div>`).join("")+"</div>";vue(h)}
+function tuileMenu(k){if(k=="@presence")return aller(()=>presDebut());aller(()=>pageVue(k))}
+let F={per:"",q:"",ch:null};
+function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:null};
+ if(!P){vue(retour()+'<div class="vide">Page pas encore envoyée par le PC.</div>');return}
+ if(P.rapport){vue(retour()+tete(P.titre,"Consultation")+'<div class="rp">'+P.rapport.map(([t,l])=>`<h3>${esc(t)}</h3>`+l.map(([a,b,s])=>`<div class="${esc(s)}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")).join("")+"</div>");return}
+ let T=P,sel="";
+ if(P.choix){const cs=Object.keys(P.choix);if(F.ch==null||!P.choix[F.ch])F.ch=cs[0];T=P.choix[F.ch]||{colonnes:[],lignes:[]};
+  sel=`<select onchange="F.ch=this.value;pageVue('${k}',1)" aria-label="${esc(P.choix_titre)}">`+cs.map(c=>`<option ${c==F.ch?"selected":""}>${esc(c)}</option>`).join("")+"</select>"}
+ if(F.per==null)F.per=T.periode=="mois"||T.periode=="mois_dernier"?"m":T.periode=="annee"?"a":"t";
+ const aDate=T.lignes.some(l=>l.d&&/^\d{4}-/.test(l.d));
+ const n=new Date(),j=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+ const q=F.q.toLowerCase();
+ const L=T.lignes.filter(l=>(!aDate||F.per=="t"||!l.d||(F.per=="j"?l.d==j:F.per=="m"?l.d.slice(0,7)==j.slice(0,7):l.d.slice(0,4)==j.slice(0,4)))&&(!q||l.v.join(" ").toLowerCase().includes(q)));
+ let h=retour()+tete(T.titre||P.titre,"Consultation seulement")+sel;
+ if(T.cartes&&T.cartes.length)h+='<div class="kp">'+T.cartes.map(c=>`<div class="kc" style="border-color:${esc(c[2]||"#38bdf8")}"><b style="color:${esc(c[2]||"#38bdf8")}">${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join("")+"</div>";
+ if(aDate)h+='<div class="fl">'+[["j","Jour"],["m","Mois"],["a","Année"],["t","Tout"]].map(([v,t])=>`<button class="${F.per==v?"on":""}" onclick="F.per='${v}';pageVue('${k}',1)">${t}</button>`).join("")+"</div>";
+ h+=`<input class="rc" placeholder="Rechercher…" value="${esc(F.q)}" oninput="F.q=this.value;clearTimeout(F.t);F.t=setTimeout(()=>{pageVue('${k}',1);const e=document.querySelector('.rc');e.focus();e.setSelectionRange(99,99)},350)" aria-label="Rechercher">`;
+ if(!L.length)h+='<div class="vide">Aucune ligne.</div>';
+ else h+='<div class="tb"><table><tr>'+T.colonnes.map(c=>`<th>${esc(c[0])}</th>`).join("")+"</tr>"+L.slice(0,800).map(l=>`<tr class="${esc(l.t||"")}">`+l.v.map((v,i)=>`<td class="${["num","da","dec","pct"].includes((T.colonnes[i]||[])[1])?"n":""}">${esc(v)}</td>`).join("")+"</tr>").join("")+"</table></div>";
+ h+=`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, utilisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende):""}</div>`;
+ vue(h)}
+// ---------- saisie de la présence ----------
+let S={};
+const PR=()=>D.presence||{gaine:[],injection:[],feries:{}};
+function liste(){const p=PR();if(S.u=="g")return p.gaine.map(([n,nom])=>[n,nom]);const d=new Date(S.jour+"T12:00");return p.injection.map(o=>[o.id,o.nom,(o.repos||[]).includes((d.getDay()+6)%7)])}
+function noms(cle,cl,filtre){S[cle]=S[cle]||[];return `<div class="nm ${cl}">`+liste().filter(filtre||(()=>1)).map(([n,nom])=>`<button class="${S[cle].includes(n)?"on":""}" onclick="bascule('${cle}',${n})"><b>${n}</b>${esc(nom)}</button>`).join("")+"</div>"}
+function bascule(c,n){S[c]=S[c].includes(n)?S[c].filter(x=>x!=n):[...S[c],n];S.etape()}
+function jf(){const[a,m,j]=S.jour.split("-");return `${j}/${m}/${a}`}
+function presDebut(){S={};vue(retour()+tete("Saisir la présence","Mêmes questions que le PC")+`<div class="q"><h2>Quelle unité ?</h2><div class="bt" style="flex-direction:column"><button onclick="S={u:'g'};presJour()">Gaine (extrusion)</button><button style="border-color:#f472b6" onclick="S={u:'i'};presJour()">Unité injection</button></div></div><div id="hist" class="lgd"></div>`);histo()}
+async function histo(){const{data}=await sb.from("saisies_presence").select("unite,jour,statut,message").order("id",{ascending:false}).limit(8);if(!data||!data.length)return;
+ const lb={en_attente:"⏳ en attente du PC",enregistre:"✓ enregistrée au PC",a_confirmer:"⚠ à confirmer au bureau",refuse:"✗ refusée",ignore:"— saisie du PC gardée"};
+ $("hist").innerHTML="<b>Dernières saisies :</b><br>"+data.map(x=>`${esc(x.unite)} ${esc(x.jour.slice(8,10)+"/"+x.jour.slice(5,7))} : ${lb[x.statut]||esc(x.statut)}${x.statut=="refuse"?" ("+esc(x.message||"")+")":""}`).join("<br>")}
+function presJour(){const n=new Date();S.jour=S.jour||`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+ const dj=(S.u=="g"?PR().deja_gaine:PR().deja_injection)||[];const fer=PR().feries[S.jour];
+ vue(retour()+tete("Présence "+(S.u=="g"?"GAINE":"INJECTION"),"")+`<div class="q"><h2>Présence de quel jour ?</h2><input class="ch" type="date" value="${S.jour}" onchange="S.jour=this.value;presJour()" aria-label="Jour">
+ ${dj.includes(S.jour)?'<p style="color:#fbbf24">⚠ Ce jour est DÉJÀ saisi au PC : au bureau, INJESOFT vous demandera laquelle garder.</p>':""}
+ ${fer?`<p style="color:#fbbf24">JOUR FÉRIÉ (${esc(fer)}) : l'usine a-t-elle TRAVAILLÉ ?</p><div class="bt"><button onclick="S.ferie='travaille';presAbs()">OUI, travaillé</button><button class="s" onclick="S.ferie='ferme';presFerme()">NON, fermée</button></div>`:`<div class="bt"><button onclick="S.ferie=null;presAbs()">Suivant</button></div>`}</div>`)}
+function presFerme(){S.etape=presFerme;const p=PR();const g=S.u=="g"?[[p.gardien[0],p.gardien[1]+" (gardien)"]]:[];S.payes=S.payes||[];
+ const L=[...liste().map(x=>[x[0],x[1]]),...g];
+ vue(retour()+tete("Présence "+(S.u=="g"?"GAINE":"INJECTION"),jf())+`<div class="q"><h2>USINE FERMÉE : qui est PAYÉ ce jour-là (1 jour) ?</h2><div class="nm v">`+L.map(([n,nom])=>`<button class="${S.payes.includes(n)?"on":""}" onclick="bascule('payes',${n})"><b>${n}</b>${esc(nom)}</button>`).join("")+`</div></div><div class="bt"><button class="s" onclick="presJour()">Retour</button><button onclick="presRecap()">Suivant</button></div>`)}
+function presAbs(){S.etape=presAbs;const inj=S.u=="i";
+ let h=retour()+tete("Présence "+(inj?"INJECTION":"GAINE"),jf())+`<div class="q"><h2>Qui était ABSENT ce jour-là ?</h2><p>Touchez les noms. Personne de touché = personne absent.</p>${noms("absents","",x=>!x[2])}</div>`;
+ if(inj&&liste().some(x=>x[2]))h+=`<div class="q"><h2>Jour de REPOS : qui a quand même TRAVAILLÉ ?</h2>${noms("travailles","v",x=>x[2])}</div>`;
+ vue(h+`<div class="bt"><button class="s" onclick="presJour()">Retour</button><button onclick="${S.ferie=="travaille"?"presDouble()":"presDep()"}">Suivant</button></div>`)}
+function presents(){S.absents=S.absents||[];S.travailles=S.travailles||[];return x=>x[2]?S.travailles.includes(x[0]):!S.absents.includes(x[0])}
+function presDouble(){S.etape=presDouble;const p=PR();S.doubles=S.doubles||[];const L=[...liste().filter(presents()).map(x=>[x[0],x[1]]),...(S.u=="g"?[[p.gardien[0],p.gardien[1]+" (gardien)"]]:[])];
+ vue(retour()+tete("Présence",jf())+`<div class="q"><h2>Qui est payé DOUBLE ce jour-là ?</h2><p>(seulement ceux qui ont travaillé)</p><div class="nm v">`+L.map(([n,nom])=>`<button class="${S.doubles.includes(n)?"on":""}" onclick="bascule('doubles',${n})"><b>${n}</b>${esc(nom)}</button>`).join("")+`</div></div><div class="bt"><button class="s" onclick="presAbs()">Retour</button><button onclick="presDep()">Suivant</button></div>`)}
+function lireH(){document.querySelectorAll("[data-h]").forEach(e=>{const[c,n,f]=e.dataset.h.split(":");S[c]=S[c]||{};if(f){S[c][n]=S[c][n]||{};S[c][n][f]=e.value}else S[c][n]=e.value})}
+function presDep(){S.etape=()=>{lireH();presDep()};S.dep=S.dep||[];const g=S.u=="g";S.departs=S.departs||{};S.heures=S.heures||{};
+ let h=retour()+tete("Présence "+(g?"GAINE":"INJECTION"),jf())+`<div class="q"><h2>${g?"Quelqu'un est-il PARTI AVANT LA FIN de sa journée ?":"Quelqu'un a travaillé MOINS D'UNE JOURNÉE ?"}</h2><p>${g?"(raison personnelle ou autre) — seulement les présents.":"(ex. 5 h puis parti) — payé à l'heure."} Aucun = personne.</p>${noms("dep","a",presents())}</div>`;
+ for(const n of S.dep){const nom=(liste().find(x=>x[0]==n)||[0,"?"])[1];
+  h+=g?`<div class="q" style="border-color:#fbbf24"><h2>${esc(nom.toUpperCase())} est parti avant la fin</h2><p>Heures TRAVAILLÉES ce jour-là ? (ex. 5 ou 5h30 ; moins de 8 h)</p><input class="ch" inputmode="decimal" data-h="departs:${n}:h" value="${esc((S.departs[n]||{}).h||"")}"><p>Motif (facultatif)</p><input class="ch" data-h="departs:${n}:motif" value="${esc((S.departs[n]||{}).motif||"")}"></div>`
+   :`<div class="q" style="border-color:#fbbf24"><h2>${esc(nom.toUpperCase())}</h2><p>Heures travaillées ?</p><input class="ch" inputmode="decimal" data-h="heures:${n}" value="${esc(S.heures[n]||"")}"></div>`}
+ vue(h+`<div class="bt"><button class="s" onclick="lireH();presAbs()">Retour</button><button onclick="lireH();presHs()">Suivant</button></div>`)}
+function presHs(){S.etape=()=>{lireH();presHs()};const g=S.u=="g";const ok=x=>presents()(x)&&!S.dep.includes(x[0]);S.hs1v=S.hs1v||{};S.hs2v=S.hs2v||{};
+ let h=retour()+tete("Présence "+(g?"GAINE":"INJECTION"),jf())+`<div class="q"><h2>${g?"HEURES SUPPLÉMENTAIRES de production ?":"Quelqu'un a fait des HEURES SUPPLÉMENTAIRES ?"}</h2>${g?"<p><b>Machine 1</b></p>"+noms("hs1","v",ok)+"<p style='margin-top:12px'><b>Machine 2</b></p>"+noms("hs2","v",ok):noms("hs1","v",ok)}</div>`;
+ for(const m of g?["1","2"]:["1"])for(const n of S["hs"+m]){const nom=(liste().find(x=>x[0]==n)||[0,"?"])[1];h+=`<div class="q" style="border-color:#4ade80"><h2>Heures sup de ${esc(nom.toUpperCase())}${g?" — machine "+m:""}</h2><input class="ch" inputmode="decimal" placeholder="2  ou  1,5  ou  2h30" data-h="hs${m}v:${n}" value="${esc(S["hs"+m+"v"][n]||"")}"></div>`}
+ vue(h+`<div class="bt"><button class="s" onclick="lireH();presDep()">Retour</button><button onclick="lireH();presRecap()">Suivant</button></div>`)}
+function hOk(t){t=String(t||"").trim().toLowerCase().replace(",",".");const m=t.match(/^(\d+(?:\.\d+)?)\s*(?:h\s*(\d{1,2})?)?$/);if(!m)return null;return +m[1]+(m[2]?+m[2]/60:0)}
+function presRecap(){const nomDe=n=>{const p=PR();if(S.u=="g"&&n==p.gardien[0])return p.gardien[1];return (liste().find(x=>x[0]==n)||[0,"?"])[1]};const nl=a=>(a||[]).map(nomDe).join(", ")||"personne";
+ const g=S.u=="g";let err="",x={ferie:S.ferie||null},r=[];
+ if(S.ferie=="ferme"){x.payes=S.payes||[];r.push("USINE FERMÉE — payés : "+nl(x.payes))}
+ else{x.absents=S.absents||[];x.travailles=S.travailles||[];if(S.ferie=="travaille")x.doubles=S.doubles||[];
+  if(g){x.departs={};for(const n of S.dep||[]){const v=(S.departs||{})[n]||{};const h=hOk(v.h);if(h==null||h<=0||h>=8)err=`Heures travaillées de ${nomDe(n)} : plus de 0 et moins de 8 h.`;x.departs[n]={h:v.h,motif:v.motif||""}}}
+  else{x.heures={};for(const n of S.dep||[]){const h=hOk((S.heures||{})[n]);if(h==null||h<=0)err=`Heures travaillées de ${nomDe(n)} non valides.`;x.heures[n]=S.heures[n]}}
+  for(const m of g?["1","2"]:["1"]){x["hs"+m]={};for(const n of S["hs"+m]||[]){const v=S["hs"+m+"v"][n];if(hOk(v)==null||hOk(v)<=0)err=`Heures sup de ${nomDe(n)} non valides (ex. 2 ou 2h30).`;x["hs"+m][n]=v}}
+  const pres=liste().filter(presents()).map(z=>z[1]).join(", ")||"aucun";
+  r.push("PRÉSENTS : "+pres+(g?" + gardien":""),"ABSENTS : "+nl(x.absents));if(x.travailles.length)r.push("Repos travaillé : "+nl(x.travailles));if(x.doubles)r.push("FÉRIÉ — payé double : "+nl(x.doubles));
+  r.push((g?"Partis avant la fin : ":"Moins d'une journée : ")+((S.dep||[]).map(n=>nomDe(n)+" ("+(g?S.departs[n].h:S.heures[n])+(/h/i.test(g?S.departs[n].h:S.heures[n])?"":" h")+")").join(", ")||"personne"));
+  r.push("Heures sup : "+(Object.entries(Object.assign({},x.hs1,x.hs2||{})).length?[...Object.entries(x.hs1).map(([n,v])=>nomDe(+n)+" "+v+(g?" (M1)":"")),...Object.entries(x.hs2||{}).map(([n,v])=>nomDe(+n)+" "+v+" (M2)")].join(", "):"personne"))}
+ x.resume=r.join("\n");S.x=x;
+ vue(retour()+tete("Présence du "+jf(),g?"GAINE":"INJECTION")+`<div class="q"><h2>C'est juste ?</h2>${r.map(l=>`<p>${esc(l)}</p>`).join("")}${err?`<p style="color:#ff4d4d">${esc(err)}</p>`:""}</div>
+ <div class="bt"><button class="s" onclick="${S.ferie=="ferme"?"presFerme()":"presHs()"}">Non, corriger</button>${err?"":`<button id="env" onclick="presEnvoyer()">Oui, enregistrer</button>`}</div>`)}
+async function presEnvoyer(){const b=$("env");b.disabled=true;b.textContent="Envoi…";
+ const{error}=await sb.from("saisies_presence").insert({unite:S.u=="g"?"gaine":"injection",jour:S.jour,donnees:S.x});
+ if(error){b.disabled=false;b.textContent="Oui, enregistrer";info("Envoi impossible ("+error.message+")");return}
+ vue(retour()+tete("Présence enregistrée","")+`<div class="q" style="border-color:#4ade80"><h2 style="color:#4ade80">✓ Présence du ${jf()} enregistrée</h2><p>Dès qu'INJESOFT est ouvert au bureau, le PC la récupère tout seul et l'enregistre comme une saisie du bureau.</p></div><div class="bt"><button onclick="presDebut()">Saisir un autre jour</button></div>`)}
+
 construire();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("page").style.display=="block"){horloge();charger()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&($("page").style.display=="block"||$("vue").style.display=="block")){horloge();charger()}});
 sb.auth.getSession().then(({data})=>{if(data.session)montrerAccueil();else $("cnx").style.display="block"});
 </script></body></html>
