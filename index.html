@@ -74,6 +74,13 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
 .vide{color:#94a3b8;text-align:center;padding:30px 10px}
 .bdg{display:inline-block;font-size:12px;border-radius:8px;padding:2px 8px;margin:6px 6px 0 0;border:1px solid}.bdg.pc{color:#38bdf8;border-color:#38bdf866}.bdg.tel{color:#f472b6;border-color:#f472b666}
 .lb{display:block;font-size:13px;color:#94a3b8;margin:8px 0 4px}
+#verrou{display:none;max-width:420px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 40px) 24px 40px;text-align:center;min-height:100vh}
+#verrou .vlogo{width:76px;border-radius:12px;box-shadow:0 0 24px rgba(230,30,40,.5)}#verrou h1{font-size:22px;margin:18px 0 6px}.vs{color:#94a3b8;font-size:14px}
+.pts{display:flex;gap:14px;justify-content:center;margin:26px 0 10px}.pts i{width:14px;height:14px;border-radius:50%;border:2px solid #38bdf8}.pts i.on{background:#38bdf8}
+.vmsg{color:#ff4d4d;min-height:20px;font-size:14px}.pave{display:grid;grid-template-columns:repeat(3,76px);gap:16px;justify-content:center;margin:14px 0}
+.pave button{height:76px;border-radius:50%;border:1.5px solid #334155;background:#0a0c1a;color:#f1f5f9;font-size:28px}.pave button:active{background:#1e293b}
+.vfid{display:block;width:100%;min-height:50px;border-radius:12px;border:1.5px solid #4ade80;background:#0a0c1a;color:#f1f5f9;font-size:16px;font-weight:600;margin-top:12px}
+.voubli{background:none;border:0;color:#94a3b8;font-size:14px;margin-top:14px;min-height:44px}
 </style></head><body>
 <div id="cnx">
   <img src="icone.png" alt="">
@@ -96,9 +103,11 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a al" id="al"></div>
   <div class="a btn" onclick="D?journalVue():info('Journal des opérations')"></div>
   <div class="a pied" id="pied"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v12</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v13</div>
+<div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
+<div id="verrou"></div>
 <div id="msg"></div>
 <script>
 const URL_SB="https://ubxgospzvwhjnhfoxstv.supabase.co", CLE="sb_publishable_5MiseOlCOUqdpwyxG53jfw_MdLmoK66";
@@ -133,7 +142,7 @@ async function charger(){
  const{data,error}=await sb.from("instantane").select("donnees,maj").eq("id",1).maybeSingle();
  if(error){info("Erreur de lecture");return}
  if(!data)afficher(EXEMPLE,null,true);else{D=data.donnees;afficher(D.accueil||D,data.maj,false)}}
-function montrerAccueil(){$("cnx").style.display="none";$("page").style.display="block";charger()}
+function montrerAccueil(){$("cnx").style.display="none";charger();verrouiller();if(LS.g("inj_code")&&LS.g("inj_faceid"))setTimeout(faceId,300)}
 async function connecter(){$("err").textContent="";const{error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("mp").value});
  if(error)$("err").textContent="Connexion refusée : vérifiez l'e-mail et le mot de passe.";else montrerAccueil()}
 async function creer(){$("err").textContent="";const em=$("em").value.trim(),mp=$("mp").value;
@@ -416,8 +425,46 @@ async function journalVue(){aller(()=>pageVue("journal"));
  const[a,b]=await Promise.all([sb.from("ventes_distance").select("type,numero,donnees,cree").eq("statut","en_attente").order("id",{ascending:false}),sb.from("saisies_presence").select("unite,jour,cree").eq("statut","en_attente").order("id",{ascending:false})]);
  const L=[...(a.data||[]).map(x=>`${x.type=="client"?"CLIENT":x.type=="bl"?"BL":"FACTURE"} — ${esc(x.numero||x.donnees.numero_donne||"")} ${esc(x.donnees.client||x.donnees.nom||"")}`),...(b.data||[]).map(x=>`PRÉSENCE ${esc(x.unite)} — ${esc(x.jour.split("-").reverse().join("/"))}`)];
  if(L.length){const e=document.querySelector("#vue .tb, #vue .vide");if(e)e.insertAdjacentHTML("beforebegin",`<div class="q" style="border-color:#f472b6"><h2>iPhone — en attente du PC (${L.length})</h2>${L.map(l=>`<p>⏳ ${l}</p>`).join("")}</div>`)}}
+// ---------- lot 59 : verrouillage (code + Face ID) ----------
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),de64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hacher(code){const sel=LS.g("inj_sel")||b64(crypto.getRandomValues(new Uint8Array(16)));LS.s("inj_sel",sel);
+ const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(sel+":"+code));return b64(h)}
+let deverrouille=false,cacheLe=0,saisie="",essais=+(LS.g("inj_essais")||0);
+function ecranVerrou(h){$("page").style.display="none";$("vue").style.display="none";const v=$("verrou");v.innerHTML=h;v.style.display="block"}
+function cacherVerrou(){$("verrou").style.display="none";$("page").style.display="block";deverrouille=true;charger()}
+function pave(titre,sous,action){saisie="";const touches=[1,2,3,4,5,6,7,8,9,"",0,"⌫"];
+ ecranVerrou(`<img src="icone.png" alt="" class="vlogo"><h1>${titre}</h1><p class="vs">${sous}</p><div class="pts" id="pts"></div><div class="vmsg" id="vmsg"></div>
+ <div class="pave">${touches.map(t=>t===""?"<span></span>":`<button onclick="touche('${t}','${action}')">${t}</button>`).join("")}</div>
+ ${action=="ouvrir"&&LS.g("inj_faceid")?`<button class="vfid" onclick="faceId()">Déverrouiller avec Face ID</button>`:""}
+ ${action=="ouvrir"?`<button class="voubli" onclick="oubli()">Code oublié ? Se reconnecter</button>`:""}`);pts()}
+function pts(){const e=$("pts");if(e)e.innerHTML=[0,1,2,3,4,5].map(i=>`<i class="${i<saisie.length?"on":""}"></i>`).join("")}
+let codeNeuf="";
+async function touche(t,action){if(t=="⌫"){saisie=saisie.slice(0,-1);pts();return}if(saisie.length>=6)return;saisie+=t;pts();if(saisie.length<6)return;
+ if(action=="ouvrir"){if(await hacher(saisie)==LS.g("inj_code")){essais=0;LS.s("inj_essais",0);cacherVerrou()}
+  else{essais++;LS.s("inj_essais",essais);saisie="";pts();$("vmsg").textContent=essais>=5?"Trop d'erreurs : reconnexion obligatoire.":`Code incorrect (${5-essais} essai(s) restant(s))`;if(essais>=5)setTimeout(oubli,1200)}}
+ else if(action=="creer1"){codeNeuf=saisie;pave("Confirmez le code","Tapez le même code une 2e fois","creer2")}
+ else if(action=="creer2"){if(saisie!=codeNeuf){pave("Choisissez un code","Les deux codes étaient différents : recommencez","creer1");return}
+  LS.s("inj_code",await hacher(saisie));essais=0;LS.s("inj_essais",0);proposerFaceId()}}
+async function faceIdDispo(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+async function proposerFaceId(){if(!(await faceIdDispo())){cacherVerrou();return}
+ ecranVerrou(`<img src="icone.png" alt="" class="vlogo"><h1>Activer Face ID ?</h1><p class="vs">Pour ouvrir INJESOFT avec votre visage. Le code reste possible.</p>
+ <button class="vfid" onclick="activerFaceId()">Activer Face ID</button><button class="voubli" onclick="cacherVerrou()">Plus tard</button><div class="vmsg" id="vmsg"></div>`)}
+async function activerFaceId(){try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"INJESOFT"},
+ user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"injesoft",displayName:"INJESOFT"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+ authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
+ LS.s("inj_faceid",b64(c.rawId));cacherVerrou();info("Face ID activé",1)}catch(e){const m=$("vmsg");if(m)m.textContent="Face ID n'a pas pu être activé."}}
+async function faceId(){try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:de64(LS.g("inj_faceid"))}],userVerification:"required",timeout:60000}});
+ essais=0;LS.s("inj_essais",0);cacherVerrou()}catch(e){const m=$("vmsg");if(m)m.textContent="Face ID refusé : tapez votre code."}}
+async function oubli(){LS.s("inj_code",null);LS.s("inj_faceid",null);LS.s("inj_essais",0);essais=0;await sb.auth.signOut();$("verrou").style.display="none";$("page").style.display="none";$("vue").style.display="none";$("cnx").style.display="block"}
+function verrouiller(){deverrouille=false;if(!LS.g("inj_code"))pave("Choisissez un code","6 chiffres, demandé à chaque ouverture d'INJESOFT","creer1");else pave("INJESOFT","Tapez votre code","ouvrir")}
+function securiteVue(){aller(()=>vue(retour()+tete("Sécurité","Code et Face ID de cet iPhone")+`<div class="bt" style="flex-direction:column">
+ <button onclick="pave('Nouveau code','6 chiffres','creer1')">Changer le code</button>
+ <button class="s" onclick="${LS.g("inj_faceid")?"LS.s('inj_faceid',null);info('Face ID désactivé',1);arriere()":"proposerFaceId()"}">${LS.g("inj_faceid")?"Désactiver Face ID":"Activer Face ID"}</button>
+ <button class="s" style="border-color:#ff4d4d" onclick="oubli()">Se déconnecter</button></div>`))}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){cacheLe=Date.now()}else if(deverrouille&&Date.now()-cacheLe>60000&&$("cnx").style.display!="block"){verrouiller();if(LS.g("inj_faceid"))setTimeout(faceId,300)}});
 
 construire();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&($("page").style.display=="block"||$("vue").style.display=="block")){horloge();charger()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&deverrouille&&($("page").style.display=="block"||$("vue").style.display=="block")){horloge();charger()}});
 sb.auth.getSession().then(({data})=>{if(data.session)montrerAccueil();else $("cnx").style.display="block"});
 </script></body></html>
