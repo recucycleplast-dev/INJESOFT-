@@ -111,6 +111,7 @@ async function creer(){$("err").textContent="";const em=$("em").value.trim(),mp=
  const{data,error}=await sb.auth.signUp({email:em,password:mp});
  if(error){$("err").textContent="Création refusée : "+error.message;return}
  if(data.session)montrerAccueil();else $("err").style.color="#4ade80",$("err").textContent="Compte créé. Ouvrez l'e-mail de Supabase, touchez le lien de confirmation, puis revenez ici et touchez « Se connecter »."}
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.body.style.paddingTop='max(env(safe-area-inset-top),50px)';
 construire();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("page").style.display=="block"){horloge();charger()}});
 sb.auth.getSession().then(({data})=>{if(data.session)montrerAccueil();else $("cnx").style.display="block"});
