@@ -62,7 +62,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
 .tb table{border-collapse:collapse;font-size:13px;white-space:nowrap;width:100%}
 .tb th{background:#111a33;color:#cbd5e1;text-align:left;padding:8px;font-weight:600}
 .tb td{padding:8px;border-top:1px solid #1c2540}.tb td.n{text-align:right}
-.tb tr.rouge td{color:#ff6b6b}.tb tr.vert td{color:#4ade80}.tb tr.ambre td{color:#fbbf24}.tb tr.total td,.tb tr.tot td{font-weight:700;color:#fbbf24}
+.tb tr.rouge td{color:#ff6b6b}.tb tr.rose td{color:#f472b6}.tb tr.vert td{color:#4ade80}.tb tr.ambre td{color:#fbbf24}.tb tr.total td,.tb tr.tot td{font-weight:700;color:#fbbf24}
 .lgd{font-size:12px;color:#94a3b8;margin-top:8px}
 .rp h3{font-size:15px;color:#38bdf8;margin:14px 0 6px}.rp div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #1c2540;font-size:14px}.rp div.sous{color:#94a3b8;padding-left:12px;font-size:13px}.rp div.total{font-weight:700;color:#fbbf24}
 .q{background:#0a0c1a;border:1.5px solid #38bdf8;border-radius:14px;padding:16px;margin-bottom:14px}
@@ -94,9 +94,9 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a voy" id="voy"></div>
   <div id="tuiles"></div>
   <div class="a al" id="al"></div>
-  <div class="a btn" onclick="info('Journal des opérations')"></div>
+  <div class="a btn" onclick="D?journalVue():info('Journal des opérations')"></div>
   <div class="a pied" id="pied"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v11</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v12</div>
 </div>
 <div id="vue"></div>
 <div id="msg"></div>
@@ -146,7 +146,7 @@ let D=null;
 const CO={c:"#38bdf8",v:"#a78bfa",g:"#4ade80",a:"#fbbf24",r:"#ff4d4d",p:"#f472b6"};
 const SOON={x:1};
 const MENUS={
- Clients:["MENU CLIENTS",[["liste_clients","Liste des clients","c"],["credit_client","Crédit client","c"],["situation_client","Situation client","c"],["versements","Versements","c"],["","Nouveau versement","v"],["","Ajouter un client","v"]]],
+ Clients:["MENU CLIENTS",[["liste_clients","Liste des clients","c"],["credit_client","Crédit client","c"],["situation_client","Situation client","c"],["versements","Versements","c"],["","Nouveau versement","v"],["@ncl","✎ Ajouter un client","v"]]],
  Ventes:["MENU VENTES",[["@nbl","✎ Nouveau BL","c"],["@nfa","✎ Nouvelle facture","c"],["historique_bl","Historique des BL","c"],["historique_ventes","Historique des ventes","c"],["factures","Factures","c"],["recouvrement","Bons de recouvrement","v"],["commandes","Commandes","v"],["transporteurs","Transporteurs","v"]]],
  "Trésorerie":["MENU TRÉSORERIE",[["tresorerie","Journal des mouvements","v"],["depenses","Dépenses","v"],["comptages","Comptages de caisse","a"],["categories","Familles et catégories","c"]]],
  Production:["MENU PRODUCTION",[["stock_pf","Produit fini","g"],["","Nouvelle production","g"],["journal_production","Journal de production","g"],["bilan_production","Bilan de la production","g"],["jours_arret","Jours d'arrêt","g"]]],
@@ -172,7 +172,7 @@ function ouvrirTuile(t){
 function menuVue(t){const[ti,l]=MENUS[t];let h=retour()+tete(ti,"Grisé = saisie, seulement sur le PC");
  if(t=="RH"&&D.pages.rh_cartes)h+='<div class="kp">'+D.pages.rh_cartes.map((x,i)=>`<div class="kc" style="border-color:${CO[RHK[i][1]]}"><b style="color:${CO[RHK[i][1]]}">${RHK[i][0]}</b><span>${esc(x[0])}</span><i>${esc(x[1])}</i></div>`).join("")+"</div>";
  h+='<div class="gr">'+l.map(([k,n,c])=>`<div class="ti${k?"":" off"}" style="border-color:${CO[c]};box-shadow:0 0 8px ${CO[c]}40" ${k?`onclick="tuileMenu('${k}')"`:""}>${esc(n)}</div>`).join("")+"</div>";vue(h)}
-function tuileMenu(k){if(k=="@presence")return aller(()=>presDebut());if(k=="@nbl")return aller(()=>formVue("bl"));if(k=="@nfa")return aller(()=>formVue("facture"));aller(()=>pageVue(k))}
+function tuileMenu(k){if(k=="@presence")return aller(()=>presDebut());if(k=="@nbl")return aller(()=>formVue("bl"));if(k=="@ncl")return aller(()=>clientVue());if(k=="@nfa")return aller(()=>formVue("facture"));aller(()=>pageVue(k))}
 let F={per:"",q:"",ch:null};
 function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:null};
  if(!P){vue(retour()+'<div class="vide">Page pas encore envoyée par le PC.</div>');return}
@@ -301,6 +301,7 @@ async function ficheVue(t,n){const V=VT();const o=V&&(t=="bl"?V.bl:V.factures)[n
 // --- formulaire
 let FM=null;
 function formVue(t,edit){const V=VT();if(!V){info("Le PC n'a pas encore envoyé les clients et articles",1);return}
+ if(FM&&FM.garder&&FM.t==t&&(FM.edit||null)==(edit||null)){FM.garder=0;formDessin();return}
  const o=edit?(t=="bl"?V.bl:V.factures)[edit]:null;const n=new Date();
  FM={t,edit,client:o?o.client:"",date:o?o.date:`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`,
   lignes:o?o.lignes.map(l=>({article:l.article,quantite:String(l.quantite),prix:String(l.prix),tarif:l.tarif||"Grossiste"})):[{article:"",quantite:"",prix:"",tarif:"Grossiste"}],
@@ -318,7 +319,7 @@ function formDessin(garder){const V=VT(),bl=FM.t=="bl",T=totaux();const y=scroll
  const opt=(l,v)=>l.map(x=>`<option ${x==v?"selected":""}>${esc(x)}</option>`).join("");
  let h=retour()+tete((FM.edit?"Modifier ":"Nouveau ")+(bl?"BL":"facture")+(FM.edit?" "+FM.edit:""),FM.edit?"Le numéro ne change pas":"Numéro donné tout de suite (les numéros se suivent, PC et iPhone)")+
  `<div class="q"><label class="lb">Date</label><input class="ch" type="date" data-f="date" value="${esc(FM.date)}" onchange="chg(this)">
- <label class="lb">Client</label><input class="ch" list="dlc" data-f="client" value="${esc(FM.client)}" onchange="chg(this)" placeholder="tapez quelques lettres"><datalist id="dlc">${V.clients.map(c=>`<option value="${esc(c[0])}">`).join("")}</datalist></div>
+ <label class="lb">Client</label><input class="ch" list="dlc" data-f="client" value="${esc(FM.client)}" onchange="chg(this)" placeholder="tapez quelques lettres"><p style="margin:6px 0 0"><a style="color:#38bdf8" onclick="lireForm();FM.garder=1;aller(()=>clientVue())">+ Nouveau client</a></p><datalist id="dlc">${V.clients.map(c=>`<option value="${esc(c[0])}">`).join("")}</datalist></div>
  <div class="q"><h2>Articles ${bl?"":"(prix HT)"}</h2>`+FM.lignes.map((l,i)=>{const st=V.stock[l.article];return `<div style="border-top:1px solid #1c2540;padding-top:8px;margin-top:8px">
  <select class="ch" data-f="l:${i}:article" onchange="chg(this)"><option value="">— article —</option>${opt(V.articles.map(a=>a[0]),l.article)}</select>
  <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px"><input class="ch" inputmode="decimal" placeholder="Qté" data-f="l:${i}:quantite" value="${esc(l.quantite)}" onchange="chg(this)"><input class="ch" inputmode="decimal" placeholder="Prix" data-f="l:${i}:prix" value="${esc(l.prix)}" onchange="chg(this)"><select class="ch" data-f="l:${i}:tarif" onchange="chg(this)">${opt(V.tarifs,l.tarif)}</select></div>
@@ -399,6 +400,22 @@ async function pdfBL(numero,x,T){await chargerJsPdf();const{jsPDF}=window.jspdf;
  const ys=297-32;c.setFont("helvetica","bold");c.setFontSize(10);c.text("Réceptionné par, date et signature",g,ys);c.text("Service commercial",d,ys,{align:"right"});c.line(g,ys+18,g+75,ys+18);c.line(d-60,ys+18,d,ys+18);
  c.setFont("helvetica","normal");c.setFontSize(7);c.setTextColor(107,114,128);c.text(`${numero}  -  imprimé par INJESOFT`,L/2,297-8,{align:"center"});
  return c.output("blob")}
+// ---------- lot 58 : ajouter un client + journal des opérations (PC / iPhone) ----------
+let CF={};
+function clientVue(){CF={};const ch=[["nom","Nom / Raison sociale *"],["wilaya","Wilaya"],["adresse","Adresse"],["telephone","Téléphone"],["activite","Activité"],["rc","RC (registre de commerce)"],["nif","NIF"],["nis","NIS"],["ai","Article d'imposition (AI)"],["solde_initial","Solde initial (DA)"]];
+ vue(retour()+tete("Ajouter un client","Code donné par le PC")+`<div class="q">${ch.map(([k,l])=>`<label class="lb">${l}</label><input class="ch" id="cf_${k}" ${k=="telephone"?'inputmode="tel"':k=="solde_initial"?'inputmode="decimal"':""}>`).join("")}</div>
+ <div class="bt"><button id="cfb" onclick="clientEnvoyer()">Enregistrer le client</button></div>`)}
+async function clientEnvoyer(){const x={};document.querySelectorAll("[id^=cf_]").forEach(e=>x[e.id.slice(3)]=e.value.trim());x.nom=(x.nom||"").toUpperCase();
+ if(!x.nom){info("Le nom du client est obligatoire",1);return}const V=VT();if(V&&V.clients.some(c=>c[0].toUpperCase()==x.nom)){info("Ce client existe déjà",1);return}
+ const b=$("cfb");b.disabled=true;b.textContent="Envoi…";const{error}=await sb.from("ventes_distance").insert({type:"client",donnees:x});
+ if(error){b.disabled=false;b.textContent="Enregistrer le client";info("Envoi impossible ("+error.message+")",1);return}
+ if(V)V.clients.push([x.nom,"",x.telephone,x.adresse||x.wilaya,num(x.solde_initial)]);
+ vue(retour()+tete("Client ajouté","")+`<div class="q" style="border-color:#4ade80"><h2 style="color:#4ade80">✓ ${esc(x.nom)}</h2><p>Vous pouvez déjà lui faire un BL ou une facture. Le PC l'enregistrera (avec son code) dès qu'INJESOFT sera ouvert.</p><span class="bdg tel">Créé sur l'iPhone</span></div><div class="bt"><button id="cfbl">${FM&&FM.garder?"Revenir au bon":"Faire un BL pour ce client"}</button></div>`);
+ $("cfbl").onclick=()=>{if(FM&&FM.garder){FM.client=x.nom;arriere()}else{aller(()=>{formVue("bl");FM.client=x.nom;formDessin()})}}}
+async function journalVue(){aller(()=>pageVue("journal"));
+ const[a,b]=await Promise.all([sb.from("ventes_distance").select("type,numero,donnees,cree").eq("statut","en_attente").order("id",{ascending:false}),sb.from("saisies_presence").select("unite,jour,cree").eq("statut","en_attente").order("id",{ascending:false})]);
+ const L=[...(a.data||[]).map(x=>`${x.type=="client"?"CLIENT":x.type=="bl"?"BL":"FACTURE"} — ${esc(x.numero||x.donnees.numero_donne||"")} ${esc(x.donnees.client||x.donnees.nom||"")}`),...(b.data||[]).map(x=>`PRÉSENCE ${esc(x.unite)} — ${esc(x.jour.split("-").reverse().join("/"))}`)];
+ if(L.length){const e=document.querySelector("#vue .tb, #vue .vide");if(e)e.insertAdjacentHTML("beforebegin",`<div class="q" style="border-color:#f472b6"><h2>iPhone — en attente du PC (${L.length})</h2>${L.map(l=>`<p>⏳ ${l}</p>`).join("")}</div>`)}}
 
 construire();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&($("page").style.display=="block"||$("vue").style.display=="block")){horloge();charger()}});
