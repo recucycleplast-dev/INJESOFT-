@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="INJESOFT">
 <meta name="theme-color" content="#04060f">
 <link rel="apple-touch-icon" href="icone.png">
@@ -45,7 +45,6 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
 #cnx button{width:100%;padding:14px;margin-top:6px;border-radius:12px;font-size:17px;font-weight:600;color:#f1f5f9;background:#0a0c1a;border:1.5px solid #4ade80;box-shadow:0 0 10px rgba(74,222,128,.35)}
 #cnx button.sec{border-color:#a78bfa;box-shadow:0 0 10px rgba(167,139,250,.35)}
 #err{color:#ff4d4d;font-size:14px;min-height:20px;margin-top:12px}
-@media (display-mode:standalone){body{padding-top:max(env(safe-area-inset-top),50px)}}
 </style></head><body>
 <div id="cnx">
   <img src="icone.png" alt="">
@@ -68,7 +67,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a al" id="al"></div>
   <div class="a btn" onclick="info('Journal des opérations')"></div>
   <div class="a pied" id="pied"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v4</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v5</div>
 </div>
 <div id="msg"></div>
 <script>
@@ -112,7 +111,6 @@ async function creer(){$("err").textContent="";const em=$("em").value.trim(),mp=
  const{data,error}=await sb.auth.signUp({email:em,password:mp});
  if(error){$("err").textContent="Création refusée : "+error.message;return}
  if(data.session)montrerAccueil();else $("err").style.color="#4ade80",$("err").textContent="Compte créé. Ouvrez l'e-mail de Supabase, touchez le lien de confirmation, puis revenez ici et touchez « Se connecter »."}
-if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.body.style.paddingTop='max(env(safe-area-inset-top),50px)';
 construire();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("page").style.display=="block"){horloge();charger()}});
 sb.auth.getSession().then(({data})=>{if(data.session)montrerAccueil();else $("cnx").style.display="block"});
