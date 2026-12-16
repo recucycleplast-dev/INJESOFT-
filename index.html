@@ -94,7 +94,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a al" id="al"></div>
   <div class="a btn" onclick="info('Journal des opérations')"></div>
   <div class="a pied" id="pied"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v8</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v9</div>
 </div>
 <div id="vue"></div>
 <div id="msg"></div>
@@ -256,7 +256,10 @@ async function presEnvoyer(){const b=$("env");b.disabled=true;b.textContent="Env
 const PDFMAP={factures:["facture",0],recouvrement:["br",0],liste_clients:["situation",1]};
 function pdfDe(k,l){if(l.pdf)return l.pdf;const m=PDFMAP[k];return m&&l.v[m[1]]?[m[0],l.v[m[1]]]:null}
 const TPDF={bl:"Bon de livraison",facture:"Facture",br:"Bon de recouvrement",situation:"Situation client",salaires:"Salaires du mois (gaine)",pointage_gaine:"Tableau de pointage gaine",pointage_injection:"Tableau de pointage injection"};
-async function demPdf(x){const[t,c]=x;const{error}=await sb.from("demandes_pdf").insert({type:t,cle:String(c)});
+const stable=(t,c)=>`${t}_${String(c).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,80)}.pdf`;
+async function demPdf(x){const[t,c]=x;
+ if(t=="bl"||t=="facture"){const w=window.open("","_blank");const{data}=await sb.storage.from("pdf").createSignedUrl(stable(t,c),900);
+  if(data&&data.signedUrl){if(w)w.location=data.signedUrl;else location.href=data.signedUrl;return}if(w)w.close()}const{error}=await sb.from("demandes_pdf").insert({type:t,cle:String(c)});
  if(error){info("Demande impossible",1);return}aller(()=>impVue())}
 function cles(t){const P=D.pages||{},col=(k,i)=>((P[k]||{}).lignes||[]).map(l=>l.v[i]).filter(Boolean);
  const n=new Date(),mois=[0,1,2].map(i=>{const d=new Date(n.getFullYear(),n.getMonth()-i,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`});
