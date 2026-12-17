@@ -106,7 +106,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v20</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v21</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -199,6 +199,7 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
  const q=F.q.toLowerCase();
  const L=T.lignes.filter(l=>(!aDate||F.per=="t"||!l.d||(F.per=="j"?l.d==j:F.per=="m"?l.d.slice(0,7)==j.slice(0,7):l.d.slice(0,4)==j.slice(0,4)))&&(!q||l.v.join(" ").toLowerCase().includes(q)));
  let h=retour()+tete(T.titre||P.titre,"Consultation seulement")+sel;
+ if(T.pdfs&&T.pdfs.length)h+='<div class="bt" style="flex-wrap:wrap">'+T.pdfs.map(([lb,t,c])=>`<button onclick='aller(()=>genVue(${JSON.stringify([lb,t,c]).replace(/'/g,"&#39;")}))'>📄 ${esc(lb)}</button>`).join("")+"</div>";
  if(T.cartes&&T.cartes.length)h+='<div class="kp">'+T.cartes.map(c=>`<div class="kc" style="border-color:${esc(c[2]||"#38bdf8")}"><b style="color:${esc(c[2]||"#38bdf8")}">${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join("")+"</div>";
  if(aDate)h+='<div class="fl">'+[["j","Jour"],["m","Mois"],["a","Année"],["t","Tout"]].map(([v,t])=>`<button class="${F.per==v?"on":""}" onclick="F.per='${v}';pageVue('${k}',1)">${t}</button>`).join("")+"</div>";
  h+=`<input class="rc" placeholder="Rechercher…" value="${esc(F.q)}" oninput="F.q=this.value;clearTimeout(F.t);F.t=setTimeout(()=>{pageVue('${k}',1);const e=document.querySelector('.rc');e.focus();e.setSelectionRange(99,99)},350)" aria-label="Rechercher">`;
@@ -209,11 +210,19 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
 
 
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v20";
+const VERSION="v21";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
 
+
+// ---------- v21 : fiches générales des salaires (PDF) ----------
+async function genVue([lb,t,c]){vue(retour()+tete(lb,"PDF préparé par le PC")+
+ `<div class="bt" style="flex-direction:column"><button class="s" onclick="voirPdf()">Voir le PDF</button><button style="border-color:#25d366;background:#0f3b22" onclick="partager()">Envoyer le PDF par WhatsApp</button></div><div class="lgd" id="pst">Préparation…</div>`);
+ if(await prepPdf(t,c)){const e=$("pst");if(e)e.textContent="PDF prêt.";return}
+ const{error}=await sb.from("demandes_pdf").insert({type:t,cle:c});let e=$("pst");
+ if(e)e.textContent=error?"Pas encore préparé par le PC.":"Demandé au PC : il arrive dès qu'INJESOFT est ouvert.";
+ if(error)return;for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,5000));e=$("pst");if(!e)return;if(await prepPdf(t,c)){e.textContent="PDF prêt.";return}}}
 // ---------- v20 : fiche de l'ouvrier (F6) ----------
 async function ficheOuvVue(k){const[u,cle,ref]=k.split("|");const[a,m]=cle.split("-");
  const rows=[...(((D.pages||{})[u=="gaine"?"salaires":"injection"]||{}).lignes||[]),...(((D.pages||{})[u=="gaine"?"salaires_avant":"injection_avant"]||{}).lignes||[])];
