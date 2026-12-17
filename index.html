@@ -106,7 +106,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v19</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v20</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -164,7 +164,7 @@ const MENUS={
  Production:["MENU PRODUCTION",[["stock_pf","Produit fini","g"],["","Nouvelle production","g"],["journal_production","Journal de production","g"],["bilan_production","Bilan de la production","g"],["jours_arret","Jours d'arrêt","g"]]],
  Achats:["MENU ACHATS",[["historique_achats","Achats d'intrants","g"],["stock_intrants","Stock des intrants","g"],["fournisseurs","Fournisseurs","g"],["situation_fournisseur","Situation fournisseur","g"]]],
  Inventaire:["INVENTAIRE",[["stock_pf","Produit fini","a"],["stock_intrants","Intrants","a"],["conso_rouleau","Consommation par rouleau","a"],["cout_intrants","Coût des intrants par rouleau","a"]]],
- RH:["MENU RH",[["@presence","✎ Saisir la présence","p"],["ouvriers","Ouvriers","a"],["presence","Présence","a"],["prets","Prêts ouvriers","a"],["salaires","Salaires du mois","a"],["journal_rh","Journal RH","a"],["injection","Unité injection","p"],["taches","Travaux à la tâche","g"]]]};
+ RH:["MENU RH",[["@presence","✎ Saisir la présence","p"],["ouvriers","Ouvriers","a"],["presence","Présence","a"],["prets","Prêts ouvriers","a"],["salaires","Salaires du mois","a"],["salaires_avant","Salaires mois précédent","a"],["journal_rh","Journal RH","a"],["injection","Unité injection","p"],["injection_avant","Injection mois précédent","p"],["taches","Travaux à la tâche","g"]]]};
 const DIRECT={Articles:"catalogue",Statistiques:"statistiques",Enveloppes:"enveloppes",Commercial:"commercial","Bénéfice":"benefice",Bilan:"bilan",Capital:"capital"};
 const RHK=[["OUVRIERS","c"],["PRÉSENTS AUJOURD'HUI","v"],["SALAIRES DU MOIS","g"],["ABSENCES DU MOIS","r"]];
 let pile=[];
@@ -209,10 +209,21 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
 
 
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v19";
+const VERSION="v20";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
+
+// ---------- v20 : fiche de l'ouvrier (F6) ----------
+async function ficheOuvVue(k){const[u,cle,ref]=k.split("|");const[a,m]=cle.split("-");
+ const rows=[...(((D.pages||{})[u=="gaine"?"salaires":"injection"]||{}).lignes||[]),...(((D.pages||{})[u=="gaine"?"salaires_avant":"injection_avant"]||{}).lignes||[])];
+ const l=rows.find(x=>x.pdf&&x.pdf[1]==k);const nom=l?l.v[1]:"Ouvrier";
+ vue(retour()+tete(nom,`Fiche de pointage et de paie — ${["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][+m-1]} ${a} (${u=="gaine"?"gaine":"injection"})`)+
+ `<div class="bt" style="flex-direction:column"><button class="s" onclick="voirPdf()">Voir le PDF</button><button style="border-color:#25d366;background:#0f3b22" onclick="partager()">Envoyer le PDF par WhatsApp</button></div><div class="lgd" id="pst">Préparation de la fiche…</div>`);
+ if(await prepPdf("fiche",k)){const e=$("pst");if(e)e.textContent="Fiche prête (préparée par le PC).";return}
+ const{error}=await sb.from("demandes_pdf").insert({type:"fiche",cle:k});const e=$("pst");
+ if(e)e.textContent=error?"Fiche pas encore préparée par le PC.":"Fiche demandée au PC : elle arrive dès qu'INJESOFT est ouvert (moins d'une minute s'il est ouvert).";
+ if(error)return;for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,5000));const z=$("pst");if(!z)return;if(await prepPdf("fiche",k)){z.textContent="Fiche prête.";return}}}
 // ---------- v16 : présences non saisies ----------
 const isoJ=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 let PMH="";
@@ -295,7 +306,7 @@ const PDFMAP={factures:["facture",0],historique_bl:["bl",0],recouvrement:["br",0
 function pdfDe(k,l){if(l.pdf)return l.pdf;const m=PDFMAP[k];return m&&l.v[m[1]]?[m[0],l.v[m[1]]]:null}
 const TPDF={bl:"Bon de livraison",facture:"Facture",br:"Bon de recouvrement",situation:"Situation client",salaires:"Salaires du mois (gaine)",pointage_gaine:"Tableau de pointage gaine",pointage_injection:"Tableau de pointage injection"};
 const stable=(t,c)=>`${t}_${String(c).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,80)}.pdf`;
-async function demPdf(x){const[t,c]=x;const V=VT();if(V&&((t=="bl"&&V.bl[c])||(t=="facture"&&V.factures[c]))&&!demPdf.direct){aller(()=>ficheVue(t,c));return}demPdf.direct=0;
+async function demPdf(x){const[t,c]=x;if(t=="fiche"){aller(()=>ficheOuvVue(c));return}const V=VT();if(V&&((t=="bl"&&V.bl[c])||(t=="facture"&&V.factures[c]))&&!demPdf.direct){aller(()=>ficheVue(t,c));return}demPdf.direct=0;
  if(t=="bl"||t=="facture"){const w=window.open("","_blank");const{data}=await sb.storage.from("pdf").createSignedUrl(stable(t,c),900);
   if(data&&data.signedUrl){if(w)w.location=data.signedUrl;else location.href=data.signedUrl;return}if(w)w.close()}const{error}=await sb.from("demandes_pdf").insert({type:t,cle:String(c)});
  if(error){info("Demande impossible",1);return}aller(()=>impVue())}
