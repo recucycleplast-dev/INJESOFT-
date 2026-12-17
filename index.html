@@ -106,7 +106,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v16</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v17</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -206,6 +206,12 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
  h+=`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, utilisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende):""}</div>`;
  vue(h);if(k=="historique_bl"||k=="factures")enAttenteHtml(k=="historique_bl"?"bl":"facture").then(x=>{if(x){const e=document.querySelector("#vue .tb, #vue .vide");if(e)e.insertAdjacentHTML("beforebegin",x)}})}
 
+
+// ---------- v17 : charger toute seule la dernière version ----------
+const VERSION="v17";
+async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
+ if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
+majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
 // ---------- v16 : présences non saisies ----------
 const isoJ=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 async function presManquants(){const el=$("pm");if(!el||!D||!D.presence)return;const p=PR();
