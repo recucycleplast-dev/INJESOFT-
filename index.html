@@ -106,7 +106,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v21</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v22</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -189,7 +189,7 @@ function tuileMenu(k){if(k=="@presence")return aller(()=>presDebut());if(k=="@nb
 let F={per:"",q:"",ch:null};
 function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:null};
  if(!P){vue(retour()+'<div class="vide">Page pas encore envoyée par le PC.</div>');return}
- if(P.rapport){vue(retour()+tete(P.titre,"Consultation")+'<div class="rp">'+P.rapport.map(([t,l])=>`<h3>${esc(t)}</h3>`+l.map(([a,b,s])=>`<div class="${esc(s)}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")).join("")+"</div>");return}
+ if(P.rapport){vue(retour()+tete(P.titre,"Consultation")+`<div class="bt" style="flex-wrap:wrap"><button onclick="pdfRapport('${k}',0)">📄 Voir le PDF</button><button style="border-color:#25d366;background:#0f3b22" onclick="pdfRapport('${k}',1)">Envoyer par WhatsApp</button></div>`+'<div class="rp">'+P.rapport.map(([t,l])=>`<h3>${esc(t)}</h3>`+l.map(([a,b,s])=>`<div class="${esc(s)}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")).join("")+"</div>");return}
  let T=P,sel="";
  if(P.choix){const cs=Object.keys(P.choix);if(F.ch==null||!P.choix[F.ch])F.ch=cs[0];T=P.choix[F.ch]||{colonnes:[],lignes:[]};
   sel=`<select onchange="F.ch=this.value;pageVue('${k}',1)" aria-label="${esc(P.choix_titre)}">`+cs.map(c=>`<option ${c==F.ch?"selected":""}>${esc(c)}</option>`).join("")+"</select>"}
@@ -210,12 +210,37 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
 
 
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v21";
+const VERSION="v22";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
 
 
+
+// ---------- v22 : bilan, capital… en PDF (fait par l'iPhone) ----------
+const pdfTxt=t=>String(t??"").replace(/[≈]/g,"~").replace(/[→]/g,"->").replace(/[←]/g,"<-").replace(/[✓✔]/g,"ok").replace(/[⚠🔔📄]/g,"!").replace(/[\u202f\u00a0]/g," ").replace(/[^\x00-\xff—–’‘“”•€…]/g,"");
+async function pdfRapport(k,wa){const P=D.pages[k];if(!P||!P.rapport)return;
+ if(wa&&PDFB&&PDFB.t=="rap"&&PDFB.k==k){partager();return}
+ try{await chargerJsPdf()}catch(e){info("Internet nécessaire pour fabriquer le PDF",1);return}
+ const{jsPDF}=window.jspdf;const c=new jsPDF({unit:"mm",format:"a4"});const g=15,d=195,H=297;
+ const tete2=()=>{let y=20;[["SARL INJETECH",16,1],["FABRICATION D'ARTICLE EN PLASTIQUE",10,1],["ZONE D'ACTIVITE KHMISTI SECTION 01 GROUPE DE PROPRIETE 246 248",8.5,0],["Tél : 07 93 19 57 29  /  05 60 95 29 43",9,0]].forEach(([t,s2,b])=>{c.setFont("helvetica",b?"bold":"normal");c.setFontSize(s2);c.text(t,g,y);y+=s2*0.45+2.2});
+  const lx=d-42,ly=15;c.setFillColor(214,26,38);c.roundedRect(lx,ly,18,18,2,2,"F");c.setTextColor(255);c.setFont("helvetica","bold");c.setFontSize(28);c.text("iN",lx+9,ly+12.6,{align:"center"});
+  c.setFillColor(0);c.rect(lx+18,ly+18-6.1,24.3,6.1,"F");c.setFontSize(11);c.text("jeTech",lx+19.5,ly+18-1.6);c.setTextColor(0);
+  c.setDrawColor(214,26,38);c.setLineWidth(0.42);c.line(g,44,d,44)};
+ tete2();let y=56;c.setFont("helvetica","bold");c.setFontSize(17);c.text(pdfTxt(P.titre).toUpperCase(),g,y);
+ const n=new Date(),dt=`${String(n.getDate()).padStart(2,"0")}/${String(n.getMonth()+1).padStart(2,"0")}/${n.getFullYear()} à ${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}`;
+ c.setFont("helvetica","normal");c.setFontSize(9);c.setTextColor(90);c.text(pdfTxt(`Situation au ${dt}`+(D.maj?` — chiffres envoyés par le PC le ${new Date(D.maj).toLocaleString("fr-FR").slice(0,16)}`:"")),g,y+6);c.setTextColor(0);y+=14;
+ const saut=h=>{if(y+h>H-18){c.addPage();tete2();y=54}};
+ for(const[t,l]of P.rapport){saut(16);c.setFillColor(30,41,59);c.rect(g,y,d-g,7,"F");c.setTextColor(255);c.setFont("helvetica","bold");c.setFontSize(10.5);c.text(pdfTxt(t),g+2,y+5);c.setTextColor(0);y+=9;
+  l.forEach(([a,b,st],i)=>{const tot=/tot|gros|fort|grand/.test(st||"");c.setFontSize(9.5);const la=c.splitTextToSize(pdfTxt(a),118);const hh=Math.max(6,la.length*4.4+1.6);saut(hh);
+   if(i%2){c.setFillColor(238,241,245);c.rect(g,y,d-g,hh,"F")}
+   const sous=/sous/.test(st||"");const col=sous?[100,100,100]:/rouge/.test(st||"")?[185,28,28]:/vert/.test(st||"")?[22,101,52]:/ambre|orange/.test(st||"")?[146,64,14]:[0,0,0];
+   c.setTextColor(...col);c.setFont("helvetica",tot?"bold":"normal");c.setFontSize(9.5);c.text(la,g+(sous?7:2),y+4.3);c.text(pdfTxt(b),d-2,y+4.3,{align:"right"});c.setTextColor(0);y+=hh});y+=4}
+ saut(30);y+=6;c.setFont("helvetica","bold");c.setFontSize(10);c.text("LE RESPONSABLE",d-60,y);c.setFont("helvetica","normal");c.setFontSize(9);c.text("Signature et cachet :",d-60,y+8);
+ const np=c.getNumberOfPages();for(let i=1;i<=np;i++){c.setPage(i);c.setFontSize(7.5);c.setTextColor(120);c.text(`INJESOFT — ${pdfTxt(P.titre)} — page ${i}/${np}`,105,H-8,{align:"center"});c.setTextColor(0)}
+ const blob=c.output("blob"),nm=`${String(P.titre).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 _-]/g,"").replace(/ +/g," ").trim()} ${n.toISOString().slice(0,10)}`;
+ PDFB={t:"rap",k,n:nm,url:URL.createObjectURL(blob),f:new File([blob],nm+".pdf",{type:"application/pdf"})};
+ if(wa)partager();else voirPdf()}
 // ---------- v21 : fiches générales des salaires (PDF) ----------
 async function genVue([lb,t,c]){vue(retour()+tete(lb,"PDF préparé par le PC")+
  `<div class="bt" style="flex-direction:column"><button class="s" onclick="voirPdf()">Voir le PDF</button><button style="border-color:#25d366;background:#0f3b22" onclick="partager()">Envoyer le PDF par WhatsApp</button></div><div class="lgd" id="pst">Préparation…</div>`);
