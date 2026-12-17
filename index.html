@@ -108,7 +108,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v28</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v29</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -166,7 +166,7 @@ const MENUS={
  Production:["MENU PRODUCTION",[["stock_pf","Produit fini","g"],["","Nouvelle production","g"],["journal_production","Journal de production","g"],["bilan_production","Bilan de la production","g"],["jours_arret","Jours d'arrêt","g"]]],
  Achats:["MENU ACHATS",[["historique_achats","Achats d'intrants","g"],["stock_intrants","Stock des intrants","g"],["fournisseurs","Fournisseurs","g"],["situation_fournisseur","Situation fournisseur","g"]]],
  Inventaire:["INVENTAIRE",[["stock_pf","Produit fini","a"],["stock_intrants","Intrants","a"],["conso_rouleau","Consommation par rouleau","a"],["cout_intrants","Coût des intrants par rouleau","a"]]],
- RH:["MENU RH",[["@presence","✎ Saisir la présence","p"],["ouvriers","Ouvriers","a"],["presence","Présence","a"],["prets","Prêts ouvriers","a"],["salaires","Salaires du mois","a"],["salaires_avant","Salaires mois précédent","a"],["journal_rh","Journal RH","a"],["injection","Unité injection","p"],["injection_avant","Injection mois précédent","p"],["taches","Travaux à la tâche","g"]]]};
+ RH:["MENU RH",[["@presence","✎ Saisir la présence","p"],["ouvriers","Ouvriers","a"],["presence","Présence","a"],["prets","Prêts ouvriers","a"],["salaires","Salaires du mois","a"],["salaires_avant","Salaires mois précédent","a"],["journal_rh","Journal RH","a"],["injection","Unité injection","p"],["injection_avant","Injection mois précédent","p"],["taches","Travaux à la tâche","g"],["@jouv","Journal de l'ouvrier","c"]]]};
 const DIRECT={Articles:"catalogue",Statistiques:"statistiques",Enveloppes:"enveloppes",Commercial:"commercial","Bénéfice":"benefice",Bilan:"bilan",Capital:"capital"};
 const RHK=[["OUVRIERS","c"],["PRÉSENTS AUJOURD'HUI","v"],["SALAIRES DU MOIS","g"],["ABSENCES DU MOIS","r"]];
 let pile=[];
@@ -187,7 +187,7 @@ function menuVue(t){const[ti,l]=MENUS[t];let h=retour()+tete(ti,"Grisé = saisie
  if(t=="RH")h+=PMH;
  if(t=="RH"&&D.pages.rh_cartes)h+='<div class="kp">'+D.pages.rh_cartes.map((x,i)=>`<div class="kc" style="border-color:${CO[RHK[i][1]]}"><b style="color:${CO[RHK[i][1]]}">${RHK[i][0]}</b><span>${esc(x[0])}</span><i>${esc(x[1])}</i></div>`).join("")+"</div>";
  h+='<div class="gr">'+l.map(([k,n,c])=>`<div class="ti${k?"":" off"}" style="border-color:${CO[c]};box-shadow:0 0 8px ${CO[c]}40" ${k?`onclick="tuileMenu('${k}')"`:""}>${esc(n)}</div>`).join("")+"</div>";vue(h)}
-function tuileMenu(k){if(k=="@presence")return aller(()=>presDebut());if(k=="@nbl")return aller(()=>formVue("bl"));if(k=="@ncl")return aller(()=>clientVue());if(k=="@nfa")return aller(()=>formVue("facture"));aller(()=>pageVue(k))}
+function tuileMenu(k){if(k=="@jouv")return aller(()=>jouvVue());if(k=="@presence")return aller(()=>presDebut());if(k=="@nbl")return aller(()=>formVue("bl"));if(k=="@ncl")return aller(()=>clientVue());if(k=="@nfa")return aller(()=>formVue("facture"));aller(()=>pageVue(k))}
 let F={per:"",q:"",ch:null};
 function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:null};
  if(!P){vue(retour()+'<div class="vide">Page pas encore envoyée par le PC.</div>');return}
@@ -272,7 +272,7 @@ function rechMaj(k){if(!RT||RT.k!=k)return;const{T,aDate,j}=RT;const q=nrm(F.q).
  h=(mots.length?`<div class="rcn">${L.length} résultat${L.length>1?"s":""}</div>`+som:"")+h+`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, précisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende).replace(/\n/g,"<br>"):""}</div>`;
  const r=$("res");if(r)r.innerHTML=h}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v28";
+const VERSION="v29";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
@@ -597,6 +597,69 @@ function securiteVue(){aller(()=>vue(retour()+tete("Sécurité","Code et Face ID
  <button class="s" onclick="${LS.g("inj_faceid")?"LS.s('inj_faceid',null);info('Face ID désactivé',1);arriere()":"proposerFaceId()"}">${LS.g("inj_faceid")?"Désactiver Face ID":"Activer Face ID"}</button>
  <button class="s" style="border-color:#ff4d4d" onclick="oubli()">Se déconnecter</button></div>`))}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){cacheLe=Date.now()}else if(deverrouille&&Date.now()-cacheLe>60000&&$("cnx").style.display!="block"){verrouiller();if(LS.g("inj_faceid"))setTimeout(faceId,300)}});
+
+// ---------- v29 (lot 62) : JOURNAL DE L'OUVRIER ----------
+const JC={vert:"#4ade80",ambre:"#fbbf24",rouge:"#ff6b6b",bleu:"#93c5fd",violet:"#c4b5fd"};
+let JO={i:0,per:"m",mois:null,jour:null};
+const jsgA=x=>(x>0.5?"+ ":x<-0.5?"- ":"")+fmt(Math.abs(x));
+const jsg=x=>(x>0.5?"+ ":x<-0.5?"− ":"")+fmt(Math.abs(x));
+function jouvCalc(o){const n=new Date(),dd=x=>x.toISOString().slice(0,10);
+ if(!JO.mois)JO.mois=dd(n).slice(0,7);if(!JO.jour)JO.jour=dd(n);
+ let d1,d2,per;const[a,m]=JO.mois.split("-").map(Number);
+ if(JO.per=="a"){d1=a+"-01-01";d2=a+"-12-31";per="Année "+a}
+ else if(JO.per=="j"){d1=d2=JO.jour;per=JO.jour.split("-").reverse().join("/")}
+ else{d1=JO.mois+"-01";d2=JO.mois+"-31";per=MOIS[m-1]+" "+a}
+ let rs=0,rd=0;const L=[];
+ for(const l of o.lignes){if(l[0]<d1){rs=l[6];rd=l[7]}else if(l[0]<=d2)L.push(l)}
+ const t={gs:0,gc:0,p:0};for(const l of L){if(l[1]=="Commission")t.gc+=l[3];else t.gs+=l[3];t.p+=l[4]}
+ const s=L.length?L[L.length-1][6]:rs,de=L.length?L[L.length-1][7]:rd;
+ return{d1,d2,per,L,rs,rd,t,s,de,sf:s-de}}
+function jouvVue(){const J=D.pages.journal_ouvrier;
+ if(!J||!J.ouvriers||!J.ouvriers.length){vue(retour()+tete("Journal de l'ouvrier","")+'<div class="vide">Page pas encore envoyée par le PC (installer le lot 62 au bureau).</div>');return}
+ if(JO.i>=J.ouvriers.length)JO.i=0;const o=J.ouvriers[JO.i],r=jouvCalc(o);
+ let h=retour()+tete("Journal de l'ouvrier","Consultation · envoyé par le PC le "+esc(J.maj||""));
+ h+=`<select style="width:100%;margin-bottom:8px" onchange="JO.i=+this.value;jouvVue()" aria-label="Ouvrier">`+J.ouvriers.map((x,i)=>`<option value="${i}" ${i==JO.i?"selected":""}>${esc(x.nom)}</option>`).join("")+"</select>";
+ const b=(p,t)=>`<button class="${JO.per==p?"":"s"}" onclick="JO.per='${p}';jouvVue()">${t}</button>`;
+ h+=`<div class="bt">${b("j","Jour")}${b("m","Mois")}${b("a","Année")}</div>`;
+ if(JO.per=="m")h+=`<div class="bt"><button class="s" onclick="jouvMois(-1)">◀</button><button class="s" style="flex:3">${esc(r.per)}</button><button class="s" onclick="jouvMois(1)">▶</button></div>`;
+ else if(JO.per=="j")h+=`<div class="bt"><input type="date" value="${JO.jour}" onchange="JO.jour=this.value;jouvVue()" style="flex:1;min-height:44px;border-radius:12px" aria-label="Jour"></div>`;
+ else h+=`<div class="bt"><button class="s" onclick="jouvAn(-1)">◀</button><button class="s" style="flex:3">${esc(r.per)}</button><button class="s" onclick="jouvAn(1)">▶</button></div>`;
+ const K=[["GAGNÉ SALAIRE",fmt(r.t.gs),"c"]];if(o.commercial)K.push(["COMMISSION",fmt(r.t.gc),"v"]);K.push(["PAYÉ / AVANCES",fmt(r.t.p),"a"],["DETTE PRÊT",fmt(r.de),"r"]);
+ h+='<div class="kp" style="margin-top:10px">'+K.map(([a,v,c])=>`<div class="kc" style="border-color:${CO[c]}"><b style="color:${CO[c]}">${a}</b><span>${esc(v)}</span></div>`).join("")+"</div>";
+ const ok=r.sf>=-0.5;h+=`<div class="kc" style="border-color:${ok?"#4ade80":"#ff4d4d"};text-align:center;margin-bottom:10px"><b style="color:${ok?"#4ade80":"#ff6b6b"}">SOLDE FINAL · ${r.sf>0.5?"on lui doit":r.sf<-0.5?"il doit":"à zéro"}</b><span style="font-size:22px;color:${ok?"#4ade80":"#ff6b6b"}">${jsg(r.sf)} DA</span><i>solde salaire ${fmt(r.s)} − dette ${fmt(r.de)}</i></div>`;
+ h+=`<div class="bt" style="margin-bottom:10px"><button class="s" onclick="jouvPdf(0)">📄 Voir le PDF</button><button style="border-color:#25d366;background:#0f3b22" onclick="jouvPdf(1)">WhatsApp</button></div>`;
+ let li="";if(Math.abs(r.rs)>0.5||Math.abs(r.rd)>0.5)li+=`<div class="jl" style="color:#94a3b8"><div><span>Report (avant ${r.d1.split("-").reverse().join("/")})</span><b>${fmt(r.rs)}</b></div>${r.rd?`<i>dette ${fmt(r.rd)}</i>`:""}</div>`;
+ for(const l of r.L){const mt=l[3]?"+ "+fmt(l[3]):l[4]?"− "+fmt(l[4]):l[5]>0?"prêt "+fmt(l[5]):l[5]<0?"remb. "+fmt(-l[5]):"";
+  li+=`<div class="jl"><div><span style="color:${JC[l[8]]||"#f1f5f9"}">${esc(l[0].slice(8,10)+"/"+l[0].slice(5,7))} ${esc(l[1])}</span><b>${esc(mt)}</b></div><div class="js"><span>${esc(l[2])}</span><span>solde ${fmt(l[6])}${l[7]?" · dette "+fmt(l[7]):""}</span></div></div>`}
+ if(!r.L.length)li+='<div class="vide">Aucune opération dans cette période.</div>';
+ vue(h+'<style>.jl{border-bottom:1px solid #1c2540;padding:8px 2px}.jl>div{display:flex;justify-content:space-between;gap:8px}.jl .js{font-size:12px;color:#94a3b8;margin-top:2px}.jl i{font-style:normal;font-size:12px;color:#ff6b6b}</style><div>'+li+"</div>")}
+function jouvMois(p){let[a,m]=JO.mois.split("-").map(Number);m+=p;if(m<1){m=12;a--}if(m>12){m=1;a++}JO.mois=a+"-"+String(m).padStart(2,"0");jouvVue()}
+function jouvAn(p){const[a,m]=JO.mois.split("-");JO.mois=(+a+p)+"-"+m;jouvVue()}
+async function jouvPdf(wa){const o=D.pages.journal_ouvrier.ouvriers[JO.i],r=jouvCalc(o);
+ try{await chargerJsPdf()}catch(e){info("Internet nécessaire pour fabriquer le PDF",1);return}
+ const{jsPDF}=window.jspdf;const c=new jsPDF({unit:"mm",format:"a4"});const g=12,d=198;
+ const T=(t,x,y,o2)=>c.text(pdfTxt(t),x,y,o2);
+ c.setFont("helvetica","bold");c.setFontSize(13);c.setTextColor(214,26,38);T("SARL INJETECH",g,16);c.setTextColor(0);c.setFont("helvetica","normal");c.setFontSize(8.5);T("Fabrication d'article en plastique - Zone d'activite Khemisti, Bou Ismail, Tipaza",g,21);
+ c.setDrawColor(214,26,38);c.line(g,24,d,24);c.setFont("helvetica","bold");c.setFontSize(16);T("JOURNAL DE L'OUVRIER",105,33,{align:"center"});
+ c.setFontSize(10.5);T(`Ouvrier : ${o.nom}     Période : ${r.per}`,g,41);
+ const K=[["Gagné salaire",fmt(r.t.gs)]];if(o.commercial)K.push(["Commission",fmt(r.t.gc)]);K.push(["Payé / avances",fmt(r.t.p)],["Dette prêt",fmt(r.de)],["SOLDE FINAL",jsgA(r.sf)+" DA"]);
+ const cw=(d-g)/K.length;K.forEach(([a,v],i)=>{const x=g+i*cw;c.setDrawColor(150);c.rect(x,45,cw,13);c.setFont("helvetica","normal");c.setFontSize(7.5);T(a,x+cw/2,49.5,{align:"center"});c.setFont("helvetica","bold");c.setFontSize(10);if(i==K.length-1)c.setTextColor(...(r.sf>=-0.5?[59,109,17]:[192,22,30]));T(v,x+cw/2,55.5,{align:"center"});c.setTextColor(0)});
+ c.setFont("helvetica","normal");c.setFontSize(8.5);T(`Solde final = solde salaire ${fmt(r.s)} - dette ${fmt(r.de)} = ${jsgA(r.sf)} DA : `+(r.sf>0.5?"l'entreprise lui doit encore cette somme.":r.sf<-0.5?"l'ouvrier doit encore cette somme a l'entreprise.":"rien a payer."),g,64);
+ const X=[g,g+15,g+45,g+105,g+122,g+139,g+157,g+171],H=["Date","Opération","Libellé","Gagné","Payé","Solde","Prêt","Dette"],RA=[0,0,0,1,1,1,1,1];
+ let y=70;const hd=()=>{c.setFillColor(0);c.rect(g,y,d-g,6,"F");c.setTextColor(255);c.setFont("helvetica","bold");c.setFontSize(7.5);H.forEach((t,i)=>T(t,RA[i]?(X[i+1]||d)-1:X[i]+1,y+4.2,RA[i]?{align:"right"}:{}));c.setTextColor(0);y+=6};hd();
+ const row=(v,col,b)=>{if(y>270){c.addPage();y=15;hd()}c.setFont("helvetica",b?"bold":"normal");c.setFontSize(7);
+  const lib=c.splitTextToSize(pdfTxt(v[2]),58).slice(0,2);const hh=Math.max(5,lib.length*3.4+1.6);
+  v.forEach((t,i)=>{if(i==1&&col)c.setTextColor(...col);if(i==2)lib.forEach((s,m)=>T(s,X[i]+1,y+3.5+m*3.4));else T(String(t),RA[i]?(X[i+1]||d)-1:X[i]+1,y+3.5,RA[i]?{align:"right"}:{});c.setTextColor(0)});
+  c.setDrawColor(200);c.line(g,y+hh,d,y+hh);y+=hh};
+ const RGB={vert:[59,109,17],ambre:[184,110,0],rouge:[192,22,30],bleu:[24,95,165],violet:[83,74,183]};
+ if(Math.abs(r.rs)>0.5||Math.abs(r.rd)>0.5)row(["","Report","Solde d'avant","","",fmt(r.rs),"",fmt(r.rd)]);
+ for(const l of r.L)row([l[0].slice(8,10)+"/"+l[0].slice(5,7),l[1],l[2],l[3]?fmt(l[3]):"",l[4]?fmt(l[4]):"",fmt(l[6]),l[5]?(l[5]>0?fmt(l[5]):"-"+fmt(-l[5])):"",fmt(l[7])],RGB[l[8]]);
+ row(["","TOTAL","",fmt(r.t.gs+r.t.gc),fmt(r.t.p),fmt(r.s),"",fmt(r.de)],null,1);row(["","SOLDE FINAL","gagné - payé - dette","","","","",jsgA(r.sf)],r.sf>=-0.5?RGB.vert:RGB.rouge,1);
+ if(y>245){c.addPage();y=15}y+=12;c.setFont("helvetica","normal");c.setFontSize(9);T("Signature de l'ouvrier",g,y);T("Signature du gérant",110,y);c.rect(g,y+2,88,22);c.rect(110,y+2,88,22);
+ c.setFontSize(7.5);c.setTextColor(90);T("Établi le "+new Date().toLocaleString("fr-FR").slice(0,16)+" sur l'iPhone - INJESOFT",g,y+31);
+ const nom=("Journal "+o.nom.replace(/[^\w \-]/g,"")+" "+r.per).trim(),f=new File([c.output("blob")],nom+".pdf",{type:"application/pdf"});
+ if(wa&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nom}).catch(()=>{});return}
+ const url=URL.createObjectURL(f);window.open(url,"_blank");if(wa)info("Partagez le PDF avec le bouton ⬆ de l'iPhone, puis WhatsApp",1)}
 
 construire();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&deverrouille&&($("page").style.display=="block"||$("vue").style.display=="block")){horloge();charger()}});
