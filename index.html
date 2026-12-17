@@ -108,7 +108,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v30</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v31</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -272,7 +272,7 @@ function rechMaj(k){if(!RT||RT.k!=k)return;const{T,aDate,j}=RT;const q=nrm(F.q).
  h=(mots.length?`<div class="rcn">${L.length} résultat${L.length>1?"s":""}</div>`+som:"")+h+`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, précisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende).replace(/\n/g,"<br>"):""}</div>`;
  const r=$("res");if(r)r.innerHTML=h}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v30";
+const VERSION="v31";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
@@ -602,7 +602,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){cacheLe=Da
 const JC={vert:"#4ade80",ambre:"#fbbf24",rouge:"#ff6b6b",bleu:"#93c5fd",violet:"#c4b5fd"};
 let JO={i:0,per:"m",mois:null,jour:null,f:null};
 const JF=[["sal","Salaire du mois","#4ade80"],["av","Avances","#fbbf24"],["sp","Salaires payés","#4ade80"],["pr","Prêts","#ff6b6b"],["rb","Remboursements","#ff6b6b"],["ta","Tâches","#93c5fd"],["co","Commission","#c4b5fd"],["cp","Commission payée","#c4b5fd"]];
-function jcat(t){t=t||"";if(/^Salaire du mois|^Salaire d'avant/.test(t))return"sal";if(t=="Avance")return"av";if(t=="Salaire payé")return"sp";if(/^Prêt/.test(t))return"pr";if(/^Rembours|^Retenue/.test(t))return"rb";if(t=="Tâche")return"ta";if(t=="Commission payée")return"cp";if(t=="Commission")return"co";return"sal"}
+function jcat(t){t=t||"";if(/^Salaire du mois|^Salaire d'avant/.test(t))return"sal";if(t=="Avance")return"av";if(t=="Salaire payé")return"sp";if(/^Prêt/.test(t))return"pr";if(/^Rembours|^Retenue/.test(t))return"rb";if(t=="Tâche"||/^Heures |^Payé par /.test(t))return"ta";if(t=="Commission payée")return"cp";if(t=="Commission")return"co";return"sal"}
 function jfTout(){return !JO.f||JO.f.size==JF.length}
 function jfTxt(){return jfTout()?"":"Filtre : "+(JF.filter(x=>JO.f.has(x[0])).map(x=>x[1]).join(", ")||"aucune case")}
 function jfCase(k){if(!JO.f)JO.f=new Set(JF.map(x=>x[0]));if(k=="*"){JO.f=jfTout()?new Set():new Set(JF.map(x=>x[0]))}else{JO.f.has(k)?JO.f.delete(k):JO.f.add(k)}jouvVue()}
