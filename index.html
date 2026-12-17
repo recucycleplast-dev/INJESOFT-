@@ -64,6 +64,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
 .tb th{background:#111a33;color:#cbd5e1;text-align:left;padding:8px;font-weight:600}
 .tb td{padding:8px;border-top:1px solid #1c2540}.tb td.n{text-align:right}
 .tb tr.rouge td{color:#ff6b6b}.tb tr.rose td{color:#f472b6}.tb tr.vert td{color:#4ade80}.tb tr.ambre td{color:#fbbf24}.tb tr.total td,.tb tr.tot td{font-weight:700;color:#fbbf24}
+.chc{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #38bdf8;border-radius:10px;padding:10px 12px;margin:8px 0;font-weight:700}.chc b{color:#38bdf8;font-size:13px;white-space:nowrap}.chl{max-height:55vh;overflow:auto}.chi{padding:11px 10px;border-bottom:1px solid #1c2540}.chi mark{background:#fbbf24;color:#111}
 .rcz{position:relative;margin:8px 0}.rcz .rc{width:100%;padding-left:34px;padding-right:34px;margin:0}.rcl{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none}.rcx{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:18px;padding:4px 8px}.rcn{font-size:13px;color:#38bdf8;margin:4px 0}.rcs{font-size:13px;color:#fbbf24;margin:2px 0 6px}.tb mark{background:#fbbf24;color:#111;border-radius:2px;padding:0 1px}
 .lgd{font-size:12px;color:#94a3b8;margin-top:8px}
 .rp h3{font-size:15px;color:#38bdf8;margin:14px 0 6px}.rp div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #1c2540;font-size:14px}.rp div.sous{color:#94a3b8;padding-left:12px;font-size:13px}.rp div.total{font-weight:700;color:#fbbf24}
@@ -107,7 +108,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v23</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v24</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -194,6 +195,7 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
  let T=P,sel="";
  if(P.choix){const cs=Object.keys(P.choix);if(F.ch==null||!P.choix[F.ch])F.ch=cs[0];T=P.choix[F.ch]||{colonnes:[],lignes:[]};
   sel=`<select onchange="F.ch=this.value;pageVue('${k}',1)" aria-label="${esc(P.choix_titre)}">`+cs.map(c=>`<option ${c==F.ch?"selected":""}>${esc(c)}</option>`).join("")+"</select>"}
+ if(P.choix&&Object.keys(P.choix).length>6)sel=`<div class="chz"><div class="chc" onclick="this.nextElementSibling.style.display='block';const i=this.nextElementSibling.querySelector('input');i.value='';chF('${k}');i.focus()"><span>${esc(F.ch)}</span><b>🔍 Changer</b></div><div class="chp" style="display:none"><div class="rcz"><span class="rcl">🔍</span><input class="rc" type="search" autocomplete="off" placeholder="${esc(P.choix_titre||"Chercher")} : tapez quelques lettres…" oninput="chF('${k}')" aria-label="Chercher"></div><div class="chl"></div></div></div>`;
  if(F.per==null)F.per=T.periode=="mois"||T.periode=="mois_dernier"?"m":T.periode=="annee"?"a":"t";
  const aDate=T.lignes.some(l=>l.d&&/^\d{4}-/.test(l.d));
  const n=new Date(),j=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
@@ -207,6 +209,11 @@ if(k=="historique_bl"||k=="factures")enAttenteHtml(k=="historique_bl"?"bl":"fact
 
 
 
+
+// ---------- v24 : recherche du client (ou fournisseur…) dans les pages à choix ----------
+function chF(k){const P=D.pages[k];const z=document.querySelector(".chp");if(!P||!z)return;const q=nrm(z.querySelector("input").value).trim().split(/\s+/).filter(Boolean);
+ const L=Object.keys(P.choix).filter(c=>{const t=nrm(c);return q.every(m=>t.includes(m))});
+ z.querySelector(".chl").innerHTML=(L.length?L.slice(0,60).map(c=>`<div class="chi" onclick='F.ch=${JSON.stringify(c).replace(/'/g,"&#39;")};F.q="";pageVue("${k}",1)'>${surl(c,q)}</div>`).join(""):'<div class="vide">Aucun résultat.</div>')+(L.length>60?`<div class="lgd">${L.length} résultats — précisez</div>`:"")}
 // ---------- v23 : moteur de recherche dans chaque page ----------
 let RT=null;
 const nrm=t=>String(t??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u202f\u00a0]/g," ");
@@ -226,7 +233,7 @@ function rechMaj(k){if(!RT||RT.k!=k)return;const{T,aDate,j}=RT;const q=nrm(F.q).
  h=(mots.length?`<div class="rcn">${L.length} résultat${L.length>1?"s":""}</div>`+som:"")+h+`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, précisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende).replace(/\n/g,"<br>"):""}</div>`;
  const r=$("res");if(r)r.innerHTML=h}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v23";
+const VERSION="v24";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
