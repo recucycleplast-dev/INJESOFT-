@@ -108,7 +108,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v26</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v27</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -204,7 +204,7 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
  if(T.cartes&&T.cartes.length)h+='<div class="kp">'+T.cartes.map(c=>`<div class="kc" style="border-color:${esc(c[2]||"#38bdf8")}"><b style="color:${esc(c[2]||"#38bdf8")}">${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join("")+"</div>";
  if(aDate)h+='<div class="fl">'+[["j","Jour"],["m","Mois"],["a","Année"],["t","Tout"]].map(([v,t])=>`<button class="${F.per==v?"on":""}" onclick="F.per='${v}';pageVue('${k}',1)">${t}</button>`).join("")+"</div>";
  h+=`<div class="rcz"><span class="rcl">🔍</span><input class="rc" type="search" enterkeyhint="search" autocomplete="off" placeholder="Rechercher : nom, n°, montant, date…" value="${esc(F.q)}" oninput="F.q=this.value;rechMaj('${k}')" aria-label="Rechercher"><span class="rcx" onclick="F.q='';const e=document.querySelector('.rc');e.value='';rechMaj('${k}');e.focus()">✕</span></div><div id="res"></div>`;
- if(P.choix)h=h.replace('<div class="rcz"><span class="rcl">🔍</span><input class="rc" type="search" enterkeyhint',`<div class="bt" style="flex-wrap:wrap"><button onclick="pdfTable('${k}',0)">📄 Voir le PDF</button><button style="border-color:#25d366;background:#0f3b22" onclick="pdfTable('${k}',1)">Envoyer par WhatsApp</button></div><div class="rcz"><span class="rcl">🔍</span><input class="rc" type="search" enterkeyhint`);
+ h=h.replace('<div class="rcz"><span class="rcl">🔍</span><input class="rc" type="search" enterkeyhint',`<div class="bt" style="flex-wrap:wrap"><button onclick="pdfTable('${k}',0)">📄 Voir le PDF</button><button style="border-color:#25d366;background:#0f3b22" onclick="pdfTable('${k}',1)">Envoyer par WhatsApp</button></div><div class="rcz"><span class="rcl">🔍</span><input class="rc" type="search" enterkeyhint`);
  vue(h);RT={k,T,aDate,j};rechMaj(k);
 if(k=="historique_bl"||k=="factures")enAttenteHtml(k=="historique_bl"?"bl":"facture").then(x=>{if(x){const e=document.querySelector("#vue .tb, #vue .vide");if(e)e.insertAdjacentHTML("beforebegin",x)}})}
 
@@ -213,15 +213,16 @@ if(k=="historique_bl"||k=="factures")enAttenteHtml(k=="historique_bl"?"bl":"fact
 
 
 // ---------- v25 : PDF d'une page à choix (situation client, fournisseur…) fait par l'iPhone ----------
-async function pdfTable(k,wa){const P=D.pages[k];if(!P||!P.choix)return;const T=P.choix[F.ch];if(!T)return;
+async function pdfTable(k,wa){const P=D.pages[k];if(!P)return;const T0=P.choix?P.choix[F.ch]:P;if(!T0)return;
+ const T=Object.assign({},T0,{lignes:(RT&&RT.k==k&&RT.L)?RT.L:T0.lignes});const sousT=P.choix?F.ch:[F.per=="j"?"Aujourd'hui":F.per=="m"?"Ce mois":F.per=="a"?"Cette année":"",F.q?`Recherche : « ${F.q} »`:""].filter(Boolean).join(" — ");
  try{await chargerJsPdf()}catch(e){info("Internet nécessaire pour fabriquer le PDF",1);return}
  const{jsPDF}=window.jspdf;const pay=T.colonnes.length>6;const c=new jsPDF({unit:"mm",format:"a4",orientation:pay?"landscape":"portrait"});
  const W=pay?297:210,H=pay?210:297,g=12,d=W-12;
  const tete2=()=>{let y=18;[["SARL INJETECH",15,1],["FABRICATION D'ARTICLE EN PLASTIQUE",9.5,1],["ZONE D'ACTIVITE KHMISTI SECTION 01 GROUPE DE PROPRIETE 246 248",8,0],["Tél : 07 93 19 57 29  /  05 60 95 29 43",8.5,0]].forEach(([t,s2,b])=>{c.setFont("helvetica",b?"bold":"normal");c.setFontSize(s2);c.text(t,g,y);y+=s2*0.45+2}); 
   const lx=d-42,ly=12;c.setFillColor(214,26,38);c.roundedRect(lx,ly,18,18,2,2,"F");c.setTextColor(255);c.setFont("helvetica","bold");c.setFontSize(28);c.text("iN",lx+9,ly+12.6,{align:"center"});
   c.setFillColor(0);c.rect(lx+18,ly+18-6.1,24.3,6.1,"F");c.setFontSize(11);c.text("jeTech",lx+19.5,ly+18-1.6);c.setTextColor(0);c.setDrawColor(214,26,38);c.setLineWidth(0.42);c.line(g,40,d,40)};
- tete2();let y=50;const titre=k=="situation_client"?"Situation client":k=="situation_fournisseur"?"Situation fournisseur":(P.titre||"Situation");c.setFont("helvetica","bold");c.setFontSize(16);c.text(pdfTxt(titre).toUpperCase(),g,y);
- c.setFontSize(12);c.text(pdfTxt(F.ch),g,y+7);const n=new Date();c.setFont("helvetica","normal");c.setFontSize(8.5);c.setTextColor(90);
+ tete2();let y=50;const titre=k=="situation_client"?"Situation client":k=="situation_fournisseur"?"Situation fournisseur":(T0.titre||P.titre||"Document");c.setFont("helvetica","bold");c.setFontSize(16);c.text(pdfTxt(titre).toUpperCase(),g,y);
+ c.setFontSize(12);c.text(pdfTxt(sousT),g,y+7);const n=new Date();c.setFont("helvetica","normal");c.setFontSize(8.5);c.setTextColor(90);
  c.text(pdfTxt(`Établi le ${n.toLocaleString("fr-FR").slice(0,16)}`+(D.maj?` — chiffres envoyés par le PC le ${new Date(D.maj).toLocaleString("fr-FR").slice(0,16)}`:"")),g,y+12);c.setTextColor(0);y+=18;
  if(T.cartes&&T.cartes.length){const cw=(d-g-4)/2;let yc=[y,y];
   T.cartes.slice(0,8).forEach(x=>{const col=yc[0]<=yc[1]?0:1,cx=g+col*(cw+4);c.setFont("helvetica","normal");c.setFontSize(8.5);
@@ -236,8 +237,8 @@ async function pdfTable(k,wa){const P=D.pages[k];if(!P||!P.choix)return;const T=
   const col=l.t=="rouge"?[185,28,28]:l.t=="vert"?[22,101,52]:l.t=="ambre"?[146,64,14]:[0,0,0];c.setTextColor(...col);c.setFont("helvetica",tl?"bold":"normal");c.setFontSize(8);
   let x=g;l.v.forEach((v,i)=>{const t=c.splitTextToSize(pdfTxt(v),lw[i]-2)[0]||"";num(i)?c.text(t,x+lw[i]-1,y+4,{align:"right"}):c.text(t,x+1,y+4);x+=lw[i]});c.setTextColor(0);y+=5.6});
  if(T.legende){y+=4;c.setFontSize(8);c.setTextColor(90);c.splitTextToSize(pdfTxt(T.legende),d-g).forEach(t=>{if(y>H-15){c.addPage();tete2();y=46}c.text(t,g,y);y+=4});c.setTextColor(0)}
- const np=c.getNumberOfPages();for(let i=1;i<=np;i++){c.setPage(i);c.setFontSize(7.5);c.setTextColor(120);c.text(pdfTxt(`INJESOFT — ${titre} — ${F.ch} — page ${i}/${np}`),W/2,H-6,{align:"center"});c.setTextColor(0)}
- const blob=c.output("blob"),nm=`${String(titre+" "+F.ch).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 _-]/g,"").replace(/ +/g," ").trim()} ${n.toISOString().slice(0,10)}`;
+ const np=c.getNumberOfPages();for(let i=1;i<=np;i++){c.setPage(i);c.setFontSize(7.5);c.setTextColor(120);c.text(pdfTxt(`INJESOFT — ${titre}${P.choix?" — "+F.ch:""} — page ${i}/${np}`),W/2,H-6,{align:"center"});c.setTextColor(0)}
+ const blob=c.output("blob"),nm=`${String(titre+(P.choix?" "+F.ch:"")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 _-]/g,"").replace(/ +/g," ").trim()} ${n.toISOString().slice(0,10)}`;
  PDFB={t:"tab",k,n:nm,url:URL.createObjectURL(blob),f:new File([blob],nm+".pdf",{type:"application/pdf"})};if(wa)partager();else voirPdf()}
 // ---------- v24 : recherche du client (ou fournisseur…) dans les pages à choix ----------
 function chF(k){const P=D.pages[k];const z=document.querySelector(".chp");if(!P||!z)return;const q=nrm(z.querySelector("input").value).trim().split(/\s+/).filter(Boolean);
@@ -253,6 +254,7 @@ function rechMaj(k){if(!RT||RT.k!=k)return;const{T,aDate,j}=RT;const q=nrm(F.q).
  const ok=l=>{if(!mots.length)return true;if(l.t=="total")return false;const t=nrm(l.v.join(" | ")+" "+(l.d||"")),t2=t.replace(/\s/g,"");
   return mots.every(m=>t.includes(m)||(/^[\d.,\/-]+$/.test(m)&&t2.includes(m.replace(/\s/g,""))))};
  const L=T.lignes.filter(l=>(!aDate||F.per=="t"||!l.d||(F.per=="j"?l.d==j:F.per=="m"?l.d.slice(0,7)==j.slice(0,7):l.d.slice(0,4)==j.slice(0,4)))&&ok(l));
+ RT.L=L;
  const vis=mots.filter(m=>!/^\d+$/.test(m)||m.length>1);let h="";
  if(!L.length)h='<div class="vide">'+(mots.length?"Aucun résultat pour « "+esc(F.q)+" ».":"Aucune ligne.")+"</div>";
  else h='<div class="tb"><table><tr>'+T.colonnes.map(c=>`<th>${esc(c[0])}</th>`).join("")+"</tr>"+L.slice(0,800).map(l=>`<tr class="${esc(l.t||"")}" ${pdfDe(k,l)?`onclick='demPdf(${JSON.stringify(pdfDe(k,l)).replace(/'/g,"&#39;")})'`:""}>`+l.v.map((v,i)=>`<td class="${["num","da","dec","pct"].includes((T.colonnes[i]||[])[1])?"n":""}">${surl(v,vis)}</td>`).join("")+"</tr>").join("")+"</table></div>";
@@ -262,7 +264,7 @@ function rechMaj(k){if(!RT||RT.k!=k)return;const{T,aDate,j}=RT;const q=nrm(F.q).
  h=(mots.length?`<div class="rcn">${L.length} résultat${L.length>1?"s":""}</div>`+som:"")+h+`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, précisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende).replace(/\n/g,"<br>"):""}</div>`;
  const r=$("res");if(r)r.innerHTML=h}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v26";
+const VERSION="v27";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
