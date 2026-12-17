@@ -108,7 +108,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v27</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v28</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -230,12 +230,20 @@ async function pdfTable(k,wa){const P=D.pages[k];if(!P)return;const T0=P.choix?P
    c.setDrawColor(190);c.roundedRect(cx,yc[col],cw,hh,1.5,1.5);c.setTextColor(100);c.setFontSize(7.5);c.text(pdfTxt(x[0]),cx+2,yc[col]+4.2);c.setTextColor(0);
    c.setFont("helvetica","bold");c.setFontSize(9.5);vl.forEach((t,m)=>c.text(t,cx+2,yc[col]+9+m*4.6));yc[col]+=hh+3});
   y=Math.max(...yc)+2}
- const cols=T.colonnes,nb=cols.map(([nm],i)=>Math.max(nm.length*0.9,...T.lignes.slice(0,300).map(l=>String(l.v[i]??"").length),4)),tot=nb.reduce((a,b)=>a+b,0),lw=nb.map(x=>x/tot*(d-g));
- const num=i=>["num","da","dec","pct"].includes((cols[i]||[])[1]);
- const ent=()=>{c.setFillColor(30,41,59);c.rect(g,y,d-g,7,"F");c.setTextColor(255);c.setFont("helvetica","bold");c.setFontSize(8);let x=g;cols.forEach(([nm],i)=>{const t=c.splitTextToSize(pdfTxt(nm),lw[i]-2)[0];num(i)?c.text(t,x+lw[i]-1,y+4.8,{align:"right"}):c.text(t,x+1,y+4.8);x+=lw[i]});c.setTextColor(0);y+=7};
- ent();T.lignes.forEach((l,r)=>{if(y>H-22){c.addPage();tete2();y=46;ent()}const tl=l.t=="total"||l.t=="tot";if(r%2&&!tl){c.setFillColor(238,241,245);c.rect(g,y,d-g,5.6,"F")}
-  const col=l.t=="rouge"?[185,28,28]:l.t=="vert"?[22,101,52]:l.t=="ambre"?[146,64,14]:[0,0,0];c.setTextColor(...col);c.setFont("helvetica",tl?"bold":"normal");c.setFontSize(8);
-  let x=g;l.v.forEach((v,i)=>{const t=c.splitTextToSize(pdfTxt(v),lw[i]-2)[0]||"";num(i)?c.text(t,x+lw[i]-1,y+4,{align:"right"}):c.text(t,x+1,y+4);x+=lw[i]});c.setTextColor(0);y+=5.6});
+ const cols=T.colonnes,num=i=>["num","da","dec","pct"].includes((cols[i]||[])[1]),AV=d-g;
+ c.setFont("helvetica","normal");c.setFontSize(8);
+ const nat=cols.map(([nm],i)=>{let m=0;T.lignes.slice(0,400).forEach(l=>{const w=c.getTextWidth(pdfTxt(l.v[i]));if(w>m)m=w});c.setFont("helvetica","bold");const hw=Math.max(...pdfTxt(nm).split(" ").map(x=>c.getTextWidth(x)));c.setFont("helvetica","normal");return Math.max(m,hw,6)+3});
+ let lw=nat.slice();const sum=lw.reduce((a,b)=>a+b,0);
+ if(sum<AV){const plus=(AV-sum)/lw.length;lw=lw.map(w=>w+plus)}
+ else{const fix=lw.reduce((a,w,i)=>a+(num(i)?w:0),0),txt=sum-fix,reste=Math.max(AV-fix,AV*0.35);lw=lw.map((w,i)=>num(i)?(fix>AV*0.65?w*(AV*0.65)/fix:w):w*reste/txt)}
+ const ent=()=>{c.setFont("helvetica","bold");c.setFontSize(8);const hl=cols.map(([nm],i)=>c.splitTextToSize(pdfTxt(nm),lw[i]-2));const hh=Math.max(...hl.map(x=>x.length))*3.4+3.6;
+  c.setFillColor(30,41,59);c.rect(g,y,AV,hh,"F");c.setTextColor(255);let x=g;hl.forEach((t,i)=>{t.forEach((u,m)=>num(i)?c.text(u,x+lw[i]-1,y+4.6+m*3.4,{align:"right"}):c.text(u,x+1,y+4.6+m*3.4));x+=lw[i]});c.setTextColor(0);y+=hh};
+ ent();T.lignes.forEach((l,r)=>{const tl=l.t=="total"||l.t=="tot";c.setFont("helvetica",tl?"bold":"normal");c.setFontSize(8);
+  const cl=l.v.map((v,i)=>num(i)?[pdfTxt(v)]:c.splitTextToSize(pdfTxt(v),lw[i]-2));const rh=Math.max(1,...cl.map(x=>x.length))*3.6+2;
+  if(y+rh>H-16){c.addPage();tete2();y=46;ent();c.setFont("helvetica",tl?"bold":"normal");c.setFontSize(8)}
+  if(tl){c.setFillColor(226,232,240);c.rect(g,y,AV,rh,"F")}else if(r%2){c.setFillColor(238,241,245);c.rect(g,y,AV,rh,"F")}
+  const col=l.t=="rouge"?[185,28,28]:l.t=="vert"?[22,101,52]:l.t=="ambre"?[146,64,14]:[0,0,0];c.setTextColor(...col);
+  let x=g;cl.forEach((t,i)=>{t.forEach((u,m)=>num(i)?c.text(u,x+lw[i]-1,y+3.9+m*3.6,{align:"right"}):c.text(u,x+1,y+3.9+m*3.6));x+=lw[i]});c.setTextColor(0);y+=rh});
  if(T.legende){y+=4;c.setFontSize(8);c.setTextColor(90);c.splitTextToSize(pdfTxt(T.legende),d-g).forEach(t=>{if(y>H-15){c.addPage();tete2();y=46}c.text(t,g,y);y+=4});c.setTextColor(0)}
  const np=c.getNumberOfPages();for(let i=1;i<=np;i++){c.setPage(i);c.setFontSize(7.5);c.setTextColor(120);c.text(pdfTxt(`INJESOFT — ${titre}${P.choix?" — "+F.ch:""} — page ${i}/${np}`),W/2,H-6,{align:"center"});c.setTextColor(0)}
  const blob=c.output("blob"),nm=`${String(titre+(P.choix?" "+F.ch:"")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 _-]/g,"").replace(/ +/g," ").trim()} ${n.toISOString().slice(0,10)}`;
@@ -264,7 +272,7 @@ function rechMaj(k){if(!RT||RT.k!=k)return;const{T,aDate,j}=RT;const q=nrm(F.q).
  h=(mots.length?`<div class="rcn">${L.length} résultat${L.length>1?"s":""}</div>`+som:"")+h+`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, précisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende).replace(/\n/g,"<br>"):""}</div>`;
  const r=$("res");if(r)r.innerHTML=h}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v27";
+const VERSION="v28";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
