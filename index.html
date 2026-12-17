@@ -106,7 +106,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v18</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v19</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -209,7 +209,7 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
 
 
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v18";
+const VERSION="v19";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
@@ -219,7 +219,7 @@ let PMH="";
 async function presManquants(){const el=$("pm");if(!el||!D||!D.presence)return;const p=PR();
  const dates=x=>Array.isArray(x)?x:Object.keys(x||{});const dg=dates(p.deja_gaine),di=dates(p.deja_injection);
  let tel=[];try{const{data}=await sb.from("saisies_presence").select("unite,jour").in("statut",["en_attente","a_confirmer","enregistre"]).order("id",{ascending:false}).limit(300);tel=data||[]}catch(e){}
- const now=new Date(),fin=new Date(now);fin.setHours(12,0,0,0);if(now.getHours()<17)fin.setDate(fin.getDate()-1);
+ const now=new Date(),fin=new Date(now);fin.setHours(12,0,0,0);
  const calc=(faits,unite,ouvre)=>{if(!faits.length)return[];const ok=new Set([...faits,...tel.filter(t=>t.unite==unite).map(t=>t.jour)]);
   const d=new Date([...faits].sort()[0]+"T12:00");const r=[];while(d<=fin){const j=isoJ(d);if(!ok.has(j)&&!p.feries[j]&&ouvre(d))r.push(j);d.setDate(d.getDate()+1)}return r};
  const mg=calc(dg,"gaine",d=>d.getDay()!=5),mi=calc(di,"injection",d=>{const w=(d.getDay()+6)%7;return (p.injection||[]).some(o=>!(o.repos||[]).includes(w))});
