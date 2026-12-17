@@ -28,7 +28,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
 .tuile{width:calc(var(--u)*262.5);height:calc(var(--u)*250);border-radius:calc(var(--u)*25)}
 .tuile:active{background:rgba(255,255,255,.12)}
 .al{left:calc(var(--u)*40);right:calc(var(--u)*40);top:calc(var(--u)*2205);height:calc(var(--u)*560);border:2px solid #ff4d4d;border-radius:calc(var(--u)*22);background:rgba(10,12,26,.8);box-shadow:0 0 14px rgba(255,77,77,.35);padding:calc(var(--u)*30);overflow-y:auto;white-space:normal}
-#pm{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);width:min(94vw,560px);z-index:8;background:#140d22;border:2px solid #ff4d4d;border-radius:14px;padding:10px 14px;box-shadow:0 0 14px rgba(255,77,77,.4);display:none;color:#f1f5f9;font-size:14px}#pm b{color:#ff6b6b}#pm p{margin-top:5px}#pm .x{float:right;color:#94a3b8;font-size:18px;padding:0 4px}#pm .go{margin-top:8px;background:#0f3b22;border:1px solid #4ade80;border-radius:8px;padding:7px;text-align:center}.rhb{position:absolute;background:#ff4d4d;color:#fff;border-radius:50%;width:calc(var(--u)*64);height:calc(var(--u)*64);font-size:calc(var(--u)*36);font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#pm,.pmi{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);width:min(94vw,560px);z-index:8;background:#140d22;border:2px solid #ff4d4d;border-radius:14px;padding:10px 14px;box-shadow:0 0 14px rgba(255,77,77,.4);display:none;color:#f1f5f9;font-size:14px}#pm b,.pmi b{color:#ff6b6b}#pm p,.pmi p{margin-top:5px}#pm .x{float:right;color:#94a3b8;font-size:18px;padding:0 4px}#pm .go,.pmi .go{margin-top:8px;background:#0f3b22;border:1px solid #4ade80;border-radius:8px;padding:7px;text-align:center}.rhb{position:absolute;background:#ff4d4d;color:#fff;border-radius:50%;width:calc(var(--u)*64);height:calc(var(--u)*64);font-size:calc(var(--u)*36);font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .al h3{font-size:calc(var(--u)*44);margin-bottom:calc(var(--u)*24)}
 .al .t{display:flex;justify-content:space-between;font-size:calc(var(--u)*28);font-weight:600;color:#828ca0;border-bottom:1px solid #26304a;padding-bottom:calc(var(--u)*8);margin:calc(var(--u)*18) 0 calc(var(--u)*10)}
 .al .l{display:flex;justify-content:space-between;font-size:calc(var(--u)*33);padding:calc(var(--u)*8) 0;color:#e2e8f0}
@@ -106,7 +106,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v17</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v18</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -182,6 +182,7 @@ function ouvrirTuile(t){
  if(t=="Tableau de bord")return aller(()=>vue(retour()+tete("Tableau de bord","")+'<div class="vide">Le Tableau de bord sera refait en même temps que celui du PC (9 pages).</div>'));
  info(t)}
 function menuVue(t){const[ti,l]=MENUS[t];let h=retour()+tete(ti,"Grisé = saisie, seulement sur le PC");
+ if(t=="RH")h+=PMH;
  if(t=="RH"&&D.pages.rh_cartes)h+='<div class="kp">'+D.pages.rh_cartes.map((x,i)=>`<div class="kc" style="border-color:${CO[RHK[i][1]]}"><b style="color:${CO[RHK[i][1]]}">${RHK[i][0]}</b><span>${esc(x[0])}</span><i>${esc(x[1])}</i></div>`).join("")+"</div>";
  h+='<div class="gr">'+l.map(([k,n,c])=>`<div class="ti${k?"":" off"}" style="border-color:${CO[c]};box-shadow:0 0 8px ${CO[c]}40" ${k?`onclick="tuileMenu('${k}')"`:""}>${esc(n)}</div>`).join("")+"</div>";vue(h)}
 function tuileMenu(k){if(k=="@presence")return aller(()=>presDebut());if(k=="@nbl")return aller(()=>formVue("bl"));if(k=="@ncl")return aller(()=>clientVue());if(k=="@nfa")return aller(()=>formVue("facture"));aller(()=>pageVue(k))}
@@ -208,12 +209,13 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
 
 
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v17";
+const VERSION="v18";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
 // ---------- v16 : présences non saisies ----------
 const isoJ=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+let PMH="";
 async function presManquants(){const el=$("pm");if(!el||!D||!D.presence)return;const p=PR();
  const dates=x=>Array.isArray(x)?x:Object.keys(x||{});const dg=dates(p.deja_gaine),di=dates(p.deja_injection);
  let tel=[];try{const{data}=await sb.from("saisies_presence").select("unite,jour").in("statut",["en_attente","a_confirmer","enregistre"]).order("id",{ascending:false}).limit(300);tel=data||[]}catch(e){}
@@ -223,10 +225,9 @@ async function presManquants(){const el=$("pm");if(!el||!D||!D.presence)return;c
  const mg=calc(dg,"gaine",d=>d.getDay()!=5),mi=calc(di,"injection",d=>{const w=(d.getDay()+6)%7;return (p.injection||[]).some(o=>!(o.repos||[]).includes(w))});
  const n=mg.length+mi.length;const rb=$("rhb");
  rb.innerHTML=n?`<div class="rhb" style="left:calc(var(--u)*${40+3*282.5+262.5-44});top:calc(var(--u)*${1105+3*270-20})">${n}</div>`:"";
- if(!n||sessionStorage.pmx==n||$("page").style.display=="none"){el.style.display="none";return}
+ PMH="";el.style.display="none";if(!n)return;
  const jl=(l,u)=>l.slice(-6).map(j=>`<span onclick="pmGo('${u}','${j}')" style="text-decoration:underline">${["dim.","lun.","mar.","mer.","jeu.","ven.","sam."][new Date(j+"T12:00").getDay()]} ${j.slice(8)}/${j.slice(5,7)}</span>`).join(", ")+(l.length>6?` (+${l.length-6})`:"");
- el.innerHTML=`<span class="x" onclick="try{sessionStorage.pmx=${n}}catch(e){};$('pm').style.display='none'">✕</span><b>🔔 ${n} présence${n>1?"s":""} non saisie${n>1?"s":""}</b>${mg.length?`<p>Gaine : ${jl(mg,"g")}</p>`:""}${mi.length?`<p>Injection : ${jl(mi,"i")}</p>`:""}<div class="go" onclick="pmGo('${mg.length?"g":"i"}','${(mg.length?mg:mi)[0]}')">Saisir maintenant</div>`;
- el.style.display="block"}
+ PMH=`<div id="pmr" style="position:static;transform:none;display:block;width:auto;margin:0 0 12px" class="pmi"><b>🔔 ${n} présence${n>1?"s":""} non saisie${n>1?"s":""}</b>${mg.length?`<p>Gaine : ${jl(mg,"g")}</p>`:""}${mi.length?`<p>Injection : ${jl(mi,"i")}</p>`:""}<div class="go" onclick="pmGo('${mg.length?"g":"i"}','${(mg.length?mg:mi)[0]}')">Saisir maintenant</div></div>`}
 function pmGo(u,j){$("pm").style.display="none";S={u,jour:j};aller(()=>presJour())}
 // ---------- saisie de la présence ----------
 let S={};
