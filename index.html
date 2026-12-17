@@ -103,7 +103,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a al" id="al"></div>
   <div class="a btn" onclick="D?journalVue():info('Journal des opérations')"></div>
   <div class="a pied" id="pied"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v14</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v15</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -404,7 +404,7 @@ async function pdfBL(numero,x,T){await chargerJsPdf();const{jsPDF}=window.jspdf;
    cols.forEach(([t,w,al],j)=>{const ty=yb+hl-2.4;if(al=="c")c.text(v[j],xx+w/2,ty,{align:"center"});else if(al=="d")c.text(v[j],xx+w-2.5,ty,{align:"right"});else c.text(v[j].slice(0,52),xx+2.5,ty);xx+=w})}}
  const bas=top+hl*(n+1);c.setDrawColor(154,163,175);c.rect(g,top,d-g,hl*(n+1));xx=g;cols.slice(0,-1).forEach(([t,w])=>{xx+=w;c.line(xx,top,xx,bas)});
  y=bas+9;c.setFontSize(10);c.text("Nombre de produits :",g,y);c.text("Qté de produits :",g,y+6);c.setFont("helvetica","bold");c.setFontSize(10.5);c.text(String(L2.length),g+38,y);c.text(f2(T.rl),g+38,y+6);
- const anc=cl[4]||0;const tot=[["REMISE :",T.rem,0],["TOTAL :",T.tot,1],["RÉGLÉ :",num(x.versement),0],["RESTE :",T.reste,1],null,["ANCIEN SOLDE :",anc,0],["NOUVEAU SOLDE :",anc+T.reste,1]];
+ const V0=VT(),o0=V0&&V0.bl?V0.bl[numero]:null;const anc=Math.round(((cl[4]||0)-(o0&&o0.client==x.client?num(o0.reste):0))*100)/100;const tot=[["REMISE :",T.rem,0],["TOTAL :",T.tot,1],["RÉGLÉ :",num(x.versement),0],["RESTE :",T.reste,1],null,["ANCIEN SOLDE :",anc,0],["NOUVEAU SOLDE :",anc+T.reste,1]];
  tot.forEach(it=>{if(!it){y+=3;return}c.setFont("helvetica",it[2]?"bold":"normal");c.setFontSize(it[2]?11:10);c.text(it[0],d-75,y);c.text(f2(it[1])+" DA",d,y,{align:"right"});y+=6.5});
  const ys=297-32;c.setFont("helvetica","bold");c.setFontSize(10);c.text("Réceptionné par, date et signature",g,ys);c.text("Service commercial",d,ys,{align:"right"});c.line(g,ys+18,g+75,ys+18);c.line(d-60,ys+18,d,ys+18);
  c.setFont("helvetica","normal");c.setFontSize(7);c.setTextColor(107,114,128);c.text(`${numero}  -  imprimé par INJESOFT`,L/2,297-8,{align:"center"});
