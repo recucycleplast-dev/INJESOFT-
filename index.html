@@ -28,6 +28,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
 .tuile{width:calc(var(--u)*262.5);height:calc(var(--u)*250);border-radius:calc(var(--u)*25)}
 .tuile:active{background:rgba(255,255,255,.12)}
 .al{left:calc(var(--u)*40);right:calc(var(--u)*40);top:calc(var(--u)*2205);height:calc(var(--u)*560);border:2px solid #ff4d4d;border-radius:calc(var(--u)*22);background:rgba(10,12,26,.8);box-shadow:0 0 14px rgba(255,77,77,.35);padding:calc(var(--u)*30);overflow-y:auto;white-space:normal}
+#pm{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);width:min(94vw,560px);z-index:8;background:#140d22;border:2px solid #ff4d4d;border-radius:14px;padding:10px 14px;box-shadow:0 0 14px rgba(255,77,77,.4);display:none;color:#f1f5f9;font-size:14px}#pm b{color:#ff6b6b}#pm p{margin-top:5px}#pm .x{float:right;color:#94a3b8;font-size:18px;padding:0 4px}#pm .go{margin-top:8px;background:#0f3b22;border:1px solid #4ade80;border-radius:8px;padding:7px;text-align:center}.rhb{position:absolute;background:#ff4d4d;color:#fff;border-radius:50%;width:calc(var(--u)*64);height:calc(var(--u)*64);font-size:calc(var(--u)*36);font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .al h3{font-size:calc(var(--u)*44);margin-bottom:calc(var(--u)*24)}
 .al .t{display:flex;justify-content:space-between;font-size:calc(var(--u)*28);font-weight:600;color:#828ca0;border-bottom:1px solid #26304a;padding-bottom:calc(var(--u)*8);margin:calc(var(--u)*18) 0 calc(var(--u)*10)}
 .al .l{display:flex;justify-content:space-between;font-size:calc(var(--u)*33);padding:calc(var(--u)*8) 0;color:#e2e8f0}
@@ -103,7 +104,9 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a al" id="al"></div>
   <div class="a btn" onclick="D?journalVue():info('Journal des opérations')"></div>
   <div class="a pied" id="pied"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v15</div>
+  <div id="rhb"></div>
+<div id="pm"></div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v16</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -141,7 +144,7 @@ const EXEMPLE={ventes_jour:1245600,nb_jour:4,ventes_mois:18930400,nb_mois:61,enc
 async function charger(){
  const{data,error}=await sb.from("instantane").select("donnees,maj").eq("id",1).maybeSingle();
  if(error){info("Erreur de lecture");return}
- if(!data)afficher(EXEMPLE,null,true);else{D=data.donnees;afficher(D.accueil||D,data.maj,false)}}
+ if(!data)afficher(EXEMPLE,null,true);else{D=data.donnees;afficher(D.accueil||D,data.maj,false);presManquants()}}
 function montrerAccueil(){$("cnx").style.display="none";charger();verrouiller();if(LS.g("inj_code")&&LS.g("inj_faceid"))setTimeout(faceId,300)}
 async function connecter(){$("err").textContent="";const{error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("mp").value});
  if(error)$("err").textContent="Connexion refusée : vérifiez l'e-mail et le mot de passe.";else montrerAccueil()}
@@ -165,8 +168,8 @@ const MENUS={
 const DIRECT={Articles:"catalogue",Statistiques:"statistiques",Enveloppes:"enveloppes",Commercial:"commercial","Bénéfice":"benefice",Bilan:"bilan",Capital:"capital"};
 const RHK=[["OUVRIERS","c"],["PRÉSENTS AUJOURD'HUI","v"],["SALAIRES DU MOIS","g"],["ABSENCES DU MOIS","r"]];
 let pile=[];
-function vue(h){$("page").style.display="none";$("vue").style.display="block";$("vue").innerHTML=h;scrollTo(0,0)}
-function accueilVue(){pile=[];$("vue").style.display="none";$("page").style.display="block"}
+function vue(h){$("page").style.display="none";if($("pm"))$("pm").style.display="none";$("vue").style.display="block";$("vue").innerHTML=h;scrollTo(0,0)}
+function accueilVue(){pile=[];$("vue").style.display="none";$("page").style.display="block";presManquants()}
 function tete(t,s){return `<header><span class="lg">iN</span><div><h1>${esc(t)}</h1><div class="st">${esc(s||"")}</div></div></header>`}
 function retour(){return `<button class="ret" onclick="arriere()">← ${pile.length>1?"Retour":"Accueil"}</button>`}
 function arriere(){pile.pop();const p=pile.pop();if(!p)accueilVue();else p()}
@@ -202,6 +205,23 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
  else h+='<div class="tb"><table><tr>'+T.colonnes.map(c=>`<th>${esc(c[0])}</th>`).join("")+"</tr>"+L.slice(0,800).map(l=>`<tr class="${esc(l.t||"")}" ${pdfDe(k,l)?`onclick='demPdf(${JSON.stringify(pdfDe(k,l)).replace(/'/g,"&#39;")})'`:""}>`+l.v.map((v,i)=>`<td class="${["num","da","dec","pct"].includes((T.colonnes[i]||[])[1])?"n":""}">${esc(v)}</td>`).join("")+"</tr>").join("")+"</table></div>";
  h+=`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, utilisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende):""}</div>`;
  vue(h);if(k=="historique_bl"||k=="factures")enAttenteHtml(k=="historique_bl"?"bl":"facture").then(x=>{if(x){const e=document.querySelector("#vue .tb, #vue .vide");if(e)e.insertAdjacentHTML("beforebegin",x)}})}
+
+// ---------- v16 : présences non saisies ----------
+const isoJ=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+async function presManquants(){const el=$("pm");if(!el||!D||!D.presence)return;const p=PR();
+ const dates=x=>Array.isArray(x)?x:Object.keys(x||{});const dg=dates(p.deja_gaine),di=dates(p.deja_injection);
+ let tel=[];try{const{data}=await sb.from("saisies_presence").select("unite,jour").in("statut",["en_attente","a_confirmer","enregistre"]).order("id",{ascending:false}).limit(300);tel=data||[]}catch(e){}
+ const now=new Date(),fin=new Date(now);fin.setHours(12,0,0,0);if(now.getHours()<17)fin.setDate(fin.getDate()-1);
+ const calc=(faits,unite,ouvre)=>{if(!faits.length)return[];const ok=new Set([...faits,...tel.filter(t=>t.unite==unite).map(t=>t.jour)]);
+  const d=new Date([...faits].sort()[0]+"T12:00");const r=[];while(d<=fin){const j=isoJ(d);if(!ok.has(j)&&!p.feries[j]&&ouvre(d))r.push(j);d.setDate(d.getDate()+1)}return r};
+ const mg=calc(dg,"gaine",d=>d.getDay()!=5),mi=calc(di,"injection",d=>{const w=(d.getDay()+6)%7;return (p.injection||[]).some(o=>!(o.repos||[]).includes(w))});
+ const n=mg.length+mi.length;const rb=$("rhb");
+ rb.innerHTML=n?`<div class="rhb" style="left:calc(var(--u)*${40+3*282.5+262.5-44});top:calc(var(--u)*${1105+3*270-20})">${n}</div>`:"";
+ if(!n||sessionStorage.pmx==n||$("page").style.display=="none"){el.style.display="none";return}
+ const jl=(l,u)=>l.slice(-6).map(j=>`<span onclick="pmGo('${u}','${j}')" style="text-decoration:underline">${["dim.","lun.","mar.","mer.","jeu.","ven.","sam."][new Date(j+"T12:00").getDay()]} ${j.slice(8)}/${j.slice(5,7)}</span>`).join(", ")+(l.length>6?` (+${l.length-6})`:"");
+ el.innerHTML=`<span class="x" onclick="try{sessionStorage.pmx=${n}}catch(e){};$('pm').style.display='none'">✕</span><b>🔔 ${n} présence${n>1?"s":""} non saisie${n>1?"s":""}</b>${mg.length?`<p>Gaine : ${jl(mg,"g")}</p>`:""}${mi.length?`<p>Injection : ${jl(mi,"i")}</p>`:""}<div class="go" onclick="pmGo('${mg.length?"g":"i"}','${(mg.length?mg:mi)[0]}')">Saisir maintenant</div>`;
+ el.style.display="block"}
+function pmGo(u,j){$("pm").style.display="none";S={u,jour:j};aller(()=>presJour())}
 // ---------- saisie de la présence ----------
 let S={};
 const PR=()=>D.presence||{gaine:[],injection:[],feries:{}};
