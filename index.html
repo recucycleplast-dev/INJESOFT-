@@ -64,6 +64,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
 .tb th{background:#111a33;color:#cbd5e1;text-align:left;padding:8px;font-weight:600}
 .tb td{padding:8px;border-top:1px solid #1c2540}.tb td.n{text-align:right}
 .tb tr.rouge td{color:#ff6b6b}.tb tr.rose td{color:#f472b6}.tb tr.vert td{color:#4ade80}.tb tr.ambre td{color:#fbbf24}.tb tr.total td,.tb tr.tot td{font-weight:700;color:#fbbf24}
+.rcz{position:relative;margin:8px 0}.rcz .rc{width:100%;padding-left:34px;padding-right:34px;margin:0}.rcl{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none}.rcx{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:18px;padding:4px 8px}.rcn{font-size:13px;color:#38bdf8;margin:4px 0}.rcs{font-size:13px;color:#fbbf24;margin:2px 0 6px}.tb mark{background:#fbbf24;color:#111;border-radius:2px;padding:0 1px}
 .lgd{font-size:12px;color:#94a3b8;margin-top:8px}
 .rp h3{font-size:15px;color:#38bdf8;margin:14px 0 6px}.rp div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #1c2540;font-size:14px}.rp div.sous{color:#94a3b8;padding-left:12px;font-size:13px}.rp div.total{font-weight:700;color:#fbbf24}
 .q{background:#0a0c1a;border:1.5px solid #38bdf8;border-radius:14px;padding:16px;margin-bottom:14px}
@@ -106,7 +107,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v22</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v23</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -196,21 +197,36 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
  if(F.per==null)F.per=T.periode=="mois"||T.periode=="mois_dernier"?"m":T.periode=="annee"?"a":"t";
  const aDate=T.lignes.some(l=>l.d&&/^\d{4}-/.test(l.d));
  const n=new Date(),j=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
- const q=F.q.toLowerCase();
- const L=T.lignes.filter(l=>(!aDate||F.per=="t"||!l.d||(F.per=="j"?l.d==j:F.per=="m"?l.d.slice(0,7)==j.slice(0,7):l.d.slice(0,4)==j.slice(0,4)))&&(!q||l.v.join(" ").toLowerCase().includes(q)));
  let h=retour()+tete(T.titre||P.titre,"Consultation seulement")+sel;
  if(T.pdfs&&T.pdfs.length)h+='<div class="bt" style="flex-wrap:wrap">'+T.pdfs.map(([lb,t,c])=>`<button onclick='aller(()=>genVue(${JSON.stringify([lb,t,c]).replace(/'/g,"&#39;")}))'>📄 ${esc(lb)}</button>`).join("")+"</div>";
  if(T.cartes&&T.cartes.length)h+='<div class="kp">'+T.cartes.map(c=>`<div class="kc" style="border-color:${esc(c[2]||"#38bdf8")}"><b style="color:${esc(c[2]||"#38bdf8")}">${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join("")+"</div>";
  if(aDate)h+='<div class="fl">'+[["j","Jour"],["m","Mois"],["a","Année"],["t","Tout"]].map(([v,t])=>`<button class="${F.per==v?"on":""}" onclick="F.per='${v}';pageVue('${k}',1)">${t}</button>`).join("")+"</div>";
- h+=`<input class="rc" placeholder="Rechercher…" value="${esc(F.q)}" oninput="F.q=this.value;clearTimeout(F.t);F.t=setTimeout(()=>{pageVue('${k}',1);const e=document.querySelector('.rc');e.focus();e.setSelectionRange(99,99)},350)" aria-label="Rechercher">`;
- if(!L.length)h+='<div class="vide">Aucune ligne.</div>';
- else h+='<div class="tb"><table><tr>'+T.colonnes.map(c=>`<th>${esc(c[0])}</th>`).join("")+"</tr>"+L.slice(0,800).map(l=>`<tr class="${esc(l.t||"")}" ${pdfDe(k,l)?`onclick='demPdf(${JSON.stringify(pdfDe(k,l)).replace(/'/g,"&#39;")})'`:""}>`+l.v.map((v,i)=>`<td class="${["num","da","dec","pct"].includes((T.colonnes[i]||[])[1])?"n":""}">${esc(v)}</td>`).join("")+"</tr>").join("")+"</table></div>";
- h+=`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, utilisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende):""}</div>`;
- vue(h);if(k=="historique_bl"||k=="factures")enAttenteHtml(k=="historique_bl"?"bl":"facture").then(x=>{if(x){const e=document.querySelector("#vue .tb, #vue .vide");if(e)e.insertAdjacentHTML("beforebegin",x)}})}
+ h+=`<div class="rcz"><span class="rcl">🔍</span><input class="rc" type="search" enterkeyhint="search" autocomplete="off" placeholder="Rechercher : nom, n°, montant, date…" value="${esc(F.q)}" oninput="F.q=this.value;rechMaj('${k}')" aria-label="Rechercher"><span class="rcx" onclick="F.q='';const e=document.querySelector('.rc');e.value='';rechMaj('${k}');e.focus()">✕</span></div><div id="res"></div>`;
+ vue(h);RT={k,T,aDate,j};rechMaj(k);
+if(k=="historique_bl"||k=="factures")enAttenteHtml(k=="historique_bl"?"bl":"facture").then(x=>{if(x){const e=document.querySelector("#vue .tb, #vue .vide");if(e)e.insertAdjacentHTML("beforebegin",x)}})}
 
 
+
+// ---------- v23 : moteur de recherche dans chaque page ----------
+let RT=null;
+const nrm=t=>String(t??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u202f\u00a0]/g," ");
+const surl=(t,mots)=>{let x=esc(t);if(!mots.length)return x;const n=nrm(x);let o="",p=0;const zones=[];
+ mots.forEach(m=>{let i=n.indexOf(m);while(i>=0&&m){zones.push([i,i+m.length]);i=n.indexOf(m,i+m.length)}});
+ if(!zones.length)return x;zones.sort((a,b)=>a[0]-b[0]);for(const[a,b]of zones){if(a<p)continue;o+=x.slice(p,a)+"<mark>"+x.slice(a,b)+"</mark>";p=b}return o+x.slice(p)};
+function rechMaj(k){if(!RT||RT.k!=k)return;const{T,aDate,j}=RT;const q=nrm(F.q).trim();const mots=q.split(/\s+/).filter(Boolean);
+ const ok=l=>{if(!mots.length)return true;if(l.t=="total")return false;const t=nrm(l.v.join(" | ")+" "+(l.d||"")),t2=t.replace(/\s/g,"");
+  return mots.every(m=>t.includes(m)||(/^[\d.,\/-]+$/.test(m)&&t2.includes(m.replace(/\s/g,""))))};
+ const L=T.lignes.filter(l=>(!aDate||F.per=="t"||!l.d||(F.per=="j"?l.d==j:F.per=="m"?l.d.slice(0,7)==j.slice(0,7):l.d.slice(0,4)==j.slice(0,4)))&&ok(l));
+ const vis=mots.filter(m=>!/^\d+$/.test(m)||m.length>1);let h="";
+ if(!L.length)h='<div class="vide">'+(mots.length?"Aucun résultat pour « "+esc(F.q)+" ».":"Aucune ligne.")+"</div>";
+ else h='<div class="tb"><table><tr>'+T.colonnes.map(c=>`<th>${esc(c[0])}</th>`).join("")+"</tr>"+L.slice(0,800).map(l=>`<tr class="${esc(l.t||"")}" ${pdfDe(k,l)?`onclick='demPdf(${JSON.stringify(pdfDe(k,l)).replace(/'/g,"&#39;")})'`:""}>`+l.v.map((v,i)=>`<td class="${["num","da","dec","pct"].includes((T.colonnes[i]||[])[1])?"n":""}">${surl(v,vis)}</td>`).join("")+"</tr>").join("")+"</table></div>";
+ let som="";if(mots.length&&L.length){const nb=x=>{const v=parseFloat(String(x).replace(/[\s\u202f\u00a0]/g,"").replace(/[()]/g,"").replace(",","."));return isNaN(v)?0:(/^\(/.test(String(x).trim())?-v:v)};
+  som=T.colonnes.map((c,i)=>c[1]=="da"?[c[0],L.reduce((a,l)=>a+nb(l.v[i]),0)]:null).filter(Boolean).slice(0,4).map(([n,v])=>`${esc(n)} : <b>${Math.round(v).toLocaleString("fr-FR")}</b>`).join(" · ");
+  if(som)som='<div class="rcs">Total des lignes trouvées — '+som+"</div>"}
+ h=(mots.length?`<div class="rcn">${L.length} résultat${L.length>1?"s":""}</div>`+som:"")+h+`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, précisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende).replace(/\n/g,"<br>"):""}</div>`;
+ const r=$("res");if(r)r.innerHTML=h}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v22";
+const VERSION="v23";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
