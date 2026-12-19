@@ -121,7 +121,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v33</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v34</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -308,9 +308,14 @@ function ptVue(){const P=D.pages.pointeuse;
     `<td>${esc(hr)}</td><td style="${ma!="—"?"background:#991b1b;color:#fecaca;font-weight:700":""}">${esc(ma)}</td>`+
     `<td style="${hs!="0"?"background:#1e3a8a;color:#bfdbfe":""}">${esc(hs)}</td><td class="rq">${esc(rq)}</td></tr>`}
   h+=`</table></div></div>`}
+ if(j.gardiens&&j.gardiens.length){const GE={present:["#14532d","#bbf7d0"],entree:["#c2410c","#ffffff"],absent:["#7f1d1d","#fecaca"]};
+  h+=`<div class="pt-b" style="border-color:#38bdf8"><div class="pt-t" style="background:#0c2a3d;color:#7dd3fc"><span>GARDIENS</span><span style="font-weight:400;font-size:12px">information · 16 h → 8 h</span></div><div class="pt-s"><table style="min-width:560px"><tr><th>Gardien</th><th>État</th><th>Entrée</th><th>Sortie</th><th>Heures</th></tr>`;
+  for(const[nom,et,txt,en,so,hr] of j.gardiens){const[cf,ct]=GE[et]||GE.absent;
+   h+=`<tr><td class="n">${esc(nom)}</td><td style="background:${cf};color:${ct};font-weight:700">${esc(txt)}</td><td>${esc(en)}</td><td>${esc(so)}</td><td>${esc(hr)}</td></tr>`}
+  h+=`</table></div></div>`}
  h+='<div class="lgd">Faites glisser le tableau vers la gauche pour voir toutes les colonnes.</div>';vue(h)}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v33";
+const VERSION="v34";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
