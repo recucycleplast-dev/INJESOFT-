@@ -12,6 +12,19 @@
 <title>INJESOFT</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+.pt-b{border:2px solid;border-radius:12px;margin:8px 0 12px;background:#0a0c1a;overflow:hidden}
+.pt-t{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;font-weight:700}
+.pt-s{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pt-s table{border-collapse:separate;border-spacing:3px;font-size:13px;min-width:860px}
+.pt-s th{color:#94a3b8;font-weight:400;text-align:left;padding:2px 4px;white-space:nowrap}
+.pt-s td{background:#111833;border-radius:4px;padding:6px 6px;text-align:center;white-space:nowrap;color:#f1f5f9}
+.pt-s td.n{text-align:left;font-weight:700;position:sticky;left:0;z-index:1}
+.pt-s td.rq{text-align:left;color:#cbd5e1;font-size:12px}
+.pt-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.pt-nav button{border:1.5px solid #38bdf8;background:#0a0c1a;color:#f1f5f9;border-radius:10px;min-width:52px;min-height:44px;font-size:18px}
+.pt-nav b{color:#38bdf8;font-size:17px;text-align:center;flex:1}
+.pt-i{font-size:13px;color:#e2e8f0;margin:4px 2px 8px;line-height:1.45}
+
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
 #page{position:relative;width:min(100vw,600px);margin:0 auto;--u:calc(min(100vw,600px)/1170)}
@@ -108,7 +121,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v31</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v32</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -166,7 +179,7 @@ const MENUS={
  Production:["MENU PRODUCTION",[["stock_pf","Produit fini","g"],["","Nouvelle production","g"],["journal_production","Journal de production","g"],["bilan_production","Bilan de la production","g"],["jours_arret","Jours d'arrêt","g"]]],
  Achats:["MENU ACHATS",[["historique_achats","Achats d'intrants","g"],["stock_intrants","Stock des intrants","g"],["fournisseurs","Fournisseurs","g"],["situation_fournisseur","Situation fournisseur","g"]]],
  Inventaire:["INVENTAIRE",[["stock_pf","Produit fini","a"],["stock_intrants","Intrants","a"],["conso_rouleau","Consommation par rouleau","a"],["cout_intrants","Coût des intrants par rouleau","a"]]],
- RH:["MENU RH",[["@presence","✎ Saisir la présence","p"],["ouvriers","Ouvriers","a"],["presence","Présence","a"],["prets","Prêts ouvriers","a"],["salaires","Salaires du mois","a"],["salaires_avant","Salaires mois précédent","a"],["journal_rh","Journal RH","a"],["injection","Unité injection","p"],["injection_avant","Injection mois précédent","p"],["taches","Travaux à la tâche","g"],["@jouv","Journal de l'ouvrier","c"]]]};
+ RH:["MENU RH",[["@presence","✎ Saisir la présence","p"],["ouvriers","Ouvriers","a"],["presence","Présence","a"],["prets","Prêts ouvriers","a"],["salaires","Salaires du mois","a"],["salaires_avant","Salaires mois précédent","a"],["journal_rh","Journal RH","a"],["injection","Unité injection","p"],["injection_avant","Injection mois précédent","p"],["taches","Travaux à la tâche","g"],["@jouv","Journal de l'ouvrier","c"],["@pointeuse","Pointeuse","g"]]]};
 const DIRECT={Articles:"catalogue",Statistiques:"statistiques",Enveloppes:"enveloppes",Commercial:"commercial","Bénéfice":"benefice",Bilan:"bilan",Capital:"capital"};
 const RHK=[["OUVRIERS","c"],["PRÉSENTS AUJOURD'HUI","v"],["SALAIRES DU MOIS","g"],["ABSENCES DU MOIS","r"]];
 let pile=[];
@@ -187,7 +200,7 @@ function menuVue(t){const[ti,l]=MENUS[t];let h=retour()+tete(ti,"Grisé = saisie
  if(t=="RH")h+=PMH;
  if(t=="RH"&&D.pages.rh_cartes)h+='<div class="kp">'+D.pages.rh_cartes.map((x,i)=>`<div class="kc" style="border-color:${CO[RHK[i][1]]}"><b style="color:${CO[RHK[i][1]]}">${RHK[i][0]}</b><span>${esc(x[0])}</span><i>${esc(x[1])}</i></div>`).join("")+"</div>";
  h+='<div class="gr">'+l.map(([k,n,c])=>`<div class="ti${k?"":" off"}" style="border-color:${CO[c]};box-shadow:0 0 8px ${CO[c]}40" ${k?`onclick="tuileMenu('${k}')"`:""}>${esc(n)}</div>`).join("")+"</div>";vue(h)}
-function tuileMenu(k){if(k=="@jouv")return aller(()=>jouvVue());if(k=="@presence")return aller(()=>presDebut());if(k=="@nbl")return aller(()=>formVue("bl"));if(k=="@ncl")return aller(()=>clientVue());if(k=="@nfa")return aller(()=>formVue("facture"));aller(()=>pageVue(k))}
+function tuileMenu(k){if(k=="@pointeuse"){PT.i=0;return aller(()=>ptVue())}if(k=="@jouv")return aller(()=>jouvVue());if(k=="@presence")return aller(()=>presDebut());if(k=="@nbl")return aller(()=>formVue("bl"));if(k=="@ncl")return aller(()=>clientVue());if(k=="@nfa")return aller(()=>formVue("facture"));aller(()=>pageVue(k))}
 let F={per:"",q:"",ch:null};
 function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:null};
  if(!P){vue(retour()+'<div class="vide">Page pas encore envoyée par le PC.</div>');return}
@@ -271,8 +284,33 @@ function rechMaj(k){if(!RT||RT.k!=k)return;const{T,aDate,j}=RT;const q=nrm(F.q).
   if(som)som='<div class="rcs">Total des lignes trouvées — '+som+"</div>"}
  h=(mots.length?`<div class="rcn">${L.length} résultat${L.length>1?"s":""}</div>`+som:"")+h+`<div class="lgd">${L.length} ligne(s)${L.length>800?" — 800 premières affichées, précisez la recherche":""}${T.coupe?" — les plus anciennes ne sont pas envoyées":""}${T.legende?"<br>"+esc(T.legende).replace(/\n/g,"<br>"):""}</div>`;
  const r=$("res");if(r)r.innerHTML=h}
+
+// ---------- v32 : POINTEUSE (consultation, identique au PC) ----------
+const PT={i:0};
+const PTE={present:["#14532d","#bbf7d0"],absent:["#7f1d1d","#fecaca"],repos:["#334155","#cbd5e1"],parti:["#78350f","#fde68a"],
+ partage:["#3b0764","#ddd6fe"],verifier:["#991b1b","#ffffff"],main:["#475569","#f1f5f9"]};
+const PTU={gaine:["UNITÉ GAINE","#3b2606","#f59e0b","#fcd34d"],injection:["UNITÉ INJECTION","#06281f","#10b981","#6ee7b7"]};
+const PTJ=["LUNDI","MARDI","MERCREDI","JEUDI","VENDREDI","SAMEDI","DIMANCHE"];
+function ptVue(){const P=D.pages.pointeuse;
+ if(!P||!P.jours||!P.jours.length||!P.jours[0].blocs){vue(retour()+tete("POINTEUSE — ZKTeco K40","")+'<div class="vide">Page pas encore envoyée par le PC (installer le lot 69 au bureau et ouvrir INJESOFT).</div>');return}
+ const J=P.jours;PT.i=Math.max(0,Math.min(PT.i,J.length-1));const j=J[PT.i],d=new Date(j.date+"T12:00:00");
+ const jt=PTJ[(d.getDay()+6)%7]+" "+j.date.slice(8,10)+"/"+j.date.slice(5,7)+"/"+j.date.slice(0,4);
+ let h=retour()+tete("POINTEUSE — ZKTeco K40","Consultation · la validation se fait sur le PC · envoyé le "+esc(P.maj||""));
+ h+=`<div class="pt-nav"><button onclick="PT.i++;ptVue()" ${PT.i>=J.length-1?"disabled":""}>◀</button><b>${jt}</b><button onclick="PT.i--;ptVue()" ${PT.i<=0?"disabled":""}>▶</button></div>`;
+ h+=`<div class="pt-i">${P.essai?"<b>MODE ESSAI</b> (rien n'est enregistré, la saisie à la main continue)":"<b>MODE RÉEL</b> (la pointeuse remplace la saisie de la présence)"}<br>`+
+  (j.valide?`<span style="color:#4ade80">✓ Jour validé le ${esc(j.valide)}</span>`:`<span style="color:#fbbf24">Jour pas encore validé</span>`)+`</div>`;
+ for(const b of j.blocs){const[ti,fo,bo,tx]=PTU[b.unite];const nok=j.valide?b.lignes.length:0;
+  h+=`<div class="pt-b" style="border-color:${bo}"><div class="pt-t" style="background:${fo};color:${tx}"><span>${ti}</span><span style="font-weight:400">${nok} / ${b.lignes.length} validés</span></div><div class="pt-s"><table><tr><th></th><th>Ouvrier</th><th>Équipe</th><th>État</th><th>Entrée</th><th>Sortie</th><th>Heures</th><th>Manque</th><th>H sup</th><th>Remarque</th></tr>`;
+  for(const l of b.lignes){const[nom,eq,et,txt,en,so,hr,ma,hs,rq]=l;const[cf,ct]=PTE[et]||PTE.verifier;const rouge=et=="verifier";
+   h+=`<tr><td style="background:${bo};color:#fff">${j.valide?"✓":"○"}</td><td class="n">${esc(nom)}</td><td>${esc(eq)}</td>`+
+    `<td style="background:${cf};color:${ct};font-weight:700">${esc(txt)}</td>`+
+    `<td style="${rouge&&en=="—"?"background:#7f1d1d;color:#fecaca":""}">${esc(en)}</td><td style="${rouge&&so=="—"?"background:#7f1d1d;color:#fecaca":""}">${esc(so)}</td>`+
+    `<td>${esc(hr)}</td><td style="${ma!="—"?"background:#991b1b;color:#fecaca;font-weight:700":""}">${esc(ma)}</td>`+
+    `<td style="${hs!="0"?"background:#1e3a8a;color:#bfdbfe":""}">${esc(hs)}</td><td class="rq">${esc(rq)}</td></tr>`}
+  h+=`</table></div></div>`}
+ h+='<div class="lgd">Faites glisser le tableau vers la gauche pour voir toutes les colonnes.</div>';vue(h)}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v31";
+const VERSION="v32";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
