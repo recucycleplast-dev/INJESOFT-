@@ -121,7 +121,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v32</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v33</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -287,8 +287,8 @@ function rechMaj(k){if(!RT||RT.k!=k)return;const{T,aDate,j}=RT;const q=nrm(F.q).
 
 // ---------- v32 : POINTEUSE (consultation, identique au PC) ----------
 const PT={i:0};
-const PTE={present:["#14532d","#bbf7d0"],absent:["#7f1d1d","#fecaca"],repos:["#334155","#cbd5e1"],parti:["#78350f","#fde68a"],
- partage:["#3b0764","#ddd6fe"],verifier:["#991b1b","#ffffff"],main:["#475569","#f1f5f9"]};
+const PTE={present:["#14532d","#bbf7d0"],absent:["#7f1d1d","#fecaca"],repos:["#334155","#cbd5e1"],parti:["#854d0e","#fef08a"],
+ partage:["#3b0764","#ddd6fe"],verifier:["#c2410c","#ffffff"],main:["#475569","#f1f5f9"]};
 const PTU={gaine:["UNITÉ GAINE","#3b2606","#f59e0b","#fcd34d"],injection:["UNITÉ INJECTION","#06281f","#10b981","#6ee7b7"]};
 const PTJ=["LUNDI","MARDI","MERCREDI","JEUDI","VENDREDI","SAMEDI","DIMANCHE"];
 function ptVue(){const P=D.pages.pointeuse;
@@ -304,13 +304,13 @@ function ptVue(){const P=D.pages.pointeuse;
   for(const l of b.lignes){const[nom,eq,et,txt,en,so,hr,ma,hs,rq]=l;const[cf,ct]=PTE[et]||PTE.verifier;const rouge=et=="verifier";
    h+=`<tr><td style="background:${bo};color:#fff">${j.valide?"✓":"○"}</td><td class="n">${esc(nom)}</td><td>${esc(eq)}</td>`+
     `<td style="background:${cf};color:${ct};font-weight:700">${esc(txt)}</td>`+
-    `<td style="${rouge&&en=="—"?"background:#7f1d1d;color:#fecaca":""}">${esc(en)}</td><td style="${rouge&&so=="—"?"background:#7f1d1d;color:#fecaca":""}">${esc(so)}</td>`+
+    `<td style="${rouge&&en=="—"?"background:#9a3412;color:#ffedd5":""}">${esc(en)}</td><td style="${rouge&&so=="—"?"background:#9a3412;color:#ffedd5":""}">${esc(so)}</td>`+
     `<td>${esc(hr)}</td><td style="${ma!="—"?"background:#991b1b;color:#fecaca;font-weight:700":""}">${esc(ma)}</td>`+
     `<td style="${hs!="0"?"background:#1e3a8a;color:#bfdbfe":""}">${esc(hs)}</td><td class="rq">${esc(rq)}</td></tr>`}
   h+=`</table></div></div>`}
  h+='<div class="lgd">Faites glisser le tableau vers la gauche pour voir toutes les colonnes.</div>';vue(h)}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v32";
+const VERSION="v33";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
