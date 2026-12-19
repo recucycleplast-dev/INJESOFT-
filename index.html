@@ -121,7 +121,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v34</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v35</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -288,7 +288,8 @@ function rechMaj(k){if(!RT||RT.k!=k)return;const{T,aDate,j}=RT;const q=nrm(F.q).
 // ---------- v32 : POINTEUSE (consultation, identique au PC) ----------
 const PT={i:0};
 const PTE={present:["#14532d","#bbf7d0"],absent:["#7f1d1d","#fecaca"],repos:["#334155","#cbd5e1"],parti:["#854d0e","#fef08a"],
- partage:["#3b0764","#ddd6fe"],verifier:["#c2410c","#ffffff"],main:["#475569","#f1f5f9"]};
+ partage:["#3b0764","#ddd6fe"],verifier:["#c2410c","#ffffff"],main:["#475569","#f1f5f9"],
+ g_faite:["#14532d","#bbf7d0"],g_non_faite:["#7f1d1d","#fecaca"],g_remplacement:["#6d28d9","#ffffff"],g_repos:["#334155","#cbd5e1"],g_a_venir:["#1e3a8a","#bfdbfe"]};
 const PTU={gaine:["UNITÉ GAINE","#3b2606","#f59e0b","#fcd34d"],injection:["UNITÉ INJECTION","#06281f","#10b981","#6ee7b7"]};
 const PTJ=["LUNDI","MARDI","MERCREDI","JEUDI","VENDREDI","SAMEDI","DIMANCHE"];
 function ptVue(){const P=D.pages.pointeuse;
@@ -315,7 +316,7 @@ function ptVue(){const P=D.pages.pointeuse;
   h+=`</table></div></div>`}
  h+='<div class="lgd">Faites glisser le tableau vers la gauche pour voir toutes les colonnes.</div>';vue(h)}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v34";
+const VERSION="v35";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
