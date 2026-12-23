@@ -40,16 +40,31 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
 .voy span{display:block;font-size:calc(var(--u)*30);color:#d7dce8;line-height:1.3}
 .tuile{width:calc(var(--u)*262.5);height:calc(var(--u)*250);border-radius:calc(var(--u)*25)}
 .tuile:active{background:rgba(255,255,255,.12)}
-.al{left:calc(var(--u)*40);right:calc(var(--u)*40);top:calc(var(--u)*2205);height:calc(var(--u)*560);border:2px solid #ff4d4d;border-radius:calc(var(--u)*22);background:rgba(10,12,26,.8);box-shadow:0 0 14px rgba(255,77,77,.35);padding:calc(var(--u)*30);overflow-y:auto;white-space:normal}
+.al{left:calc(var(--u)*40);right:calc(var(--u)*40);top:calc(var(--u)*2205);height:calc(var(--u)*1420);border:2px solid #ff4d4d;border-radius:calc(var(--u)*22);background:rgba(10,12,26,.8);box-shadow:0 0 14px rgba(255,77,77,.35);padding:calc(var(--u)*30);overflow-y:auto;white-space:normal}
 #pm,.pmi{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);width:min(94vw,560px);z-index:8;background:#140d22;border:2px solid #ff4d4d;border-radius:14px;padding:10px 14px;box-shadow:0 0 14px rgba(255,77,77,.4);display:none;color:#f1f5f9;font-size:14px}#pm b,.pmi b{color:#ff6b6b}#pm p,.pmi p{margin-top:5px}#pm .x{float:right;color:#94a3b8;font-size:18px;padding:0 4px}#pm .go,.pmi .go{margin-top:8px;background:#0f3b22;border:1px solid #4ade80;border-radius:8px;padding:7px;text-align:center}.rhb{position:absolute;background:#ff4d4d;color:#fff;border-radius:50%;width:calc(var(--u)*64);height:calc(var(--u)*64);font-size:calc(var(--u)*36);font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .al h3{font-size:calc(var(--u)*44);margin-bottom:calc(var(--u)*24)}
 .al .t{display:flex;justify-content:space-between;font-size:calc(var(--u)*28);font-weight:600;color:#828ca0;border-bottom:1px solid #26304a;padding-bottom:calc(var(--u)*8);margin:calc(var(--u)*18) 0 calc(var(--u)*10)}
 .al .l{display:flex;justify-content:space-between;font-size:calc(var(--u)*33);padding:calc(var(--u)*8) 0;color:#e2e8f0}
 .al .l b{font-weight:700}
-.btn{left:calc(var(--u)*40);right:calc(var(--u)*40);top:calc(var(--u)*2805);height:calc(var(--u)*95);border-radius:calc(var(--u)*19)}
+.al .sg{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;font-size:calc(var(--u)*36);padding:calc(var(--u)*8) 0;color:#e2e8f0}
+.al .sg b{text-align:right;font-weight:700}.al .sg.h{font-size:calc(var(--u)*30);border-bottom:1px solid #26304a}
+.al .sg.tt{border-top:1px solid #26304a;margin-top:calc(var(--u)*6);padding-top:calc(var(--u)*14);font-size:calc(var(--u)*39);font-weight:700}
+.btn{left:calc(var(--u)*40);right:calc(var(--u)*40);top:calc(var(--u)*3665);height:calc(var(--u)*95);border-radius:calc(var(--u)*19)}
 .btn:active{background:rgba(255,255,255,.12)}
-.pied{left:0;right:0;top:calc(var(--u)*2945);text-align:center;font-size:calc(var(--u)*26);color:#64748b}
+.pied{left:0;right:0;top:calc(var(--u)*3805);text-align:center;font-size:calc(var(--u)*26);color:#64748b}
 #msg{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#0f172a;border:1px solid #38bdf8;color:#f1f5f9;padding:12px 18px;border-radius:12px;font-size:15px;display:none;z-index:9;max-width:90vw;text-align:center}
+/* v36 : pastilles comme sur le PC */
+.pst{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer}
+.pst i{font-style:normal;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#dc2626;border:2px solid #fecaca;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;animation:cl 1s steps(1) infinite}
+.pst.o i{background:#ea580c;border-color:#fed7aa;animation-name:clo}
+@keyframes cl{50%{background:#fff;color:#dc2626;border-color:#dc2626}}@keyframes clo{50%{background:#fff;color:#ea580c;border-color:#ea580c}}
+@media (prefers-reduced-motion:reduce){.pst i{animation:none}}
+.ti{position:relative}.ti .pst{top:-16px;right:-14px}.ti.off{opacity:1;color:#f1f5f959;border-color:#33415599!important;box-shadow:none!important}
+#bul{position:fixed;inset:0;z-index:20;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}
+#bul>div{background:#0b0f1a;border:2px solid #ef4444;border-radius:14px;padding:16px;max-width:520px;width:100%;font-size:15px;line-height:1.45;color:#fff}
+#bul b{display:block;font-size:17px;margin-bottom:8px}#bul p{margin:6px 0}#bul small{color:#94a3b8;display:block;margin-top:10px;font-size:13px}
+#vue .rcz input.rc{padding-left:38px;padding-right:38px}
+.averif{color:#fdba74;font-size:calc(var(--u)*33);margin-top:calc(var(--u)*22);border-top:1px solid #26304a;padding-top:calc(var(--u)*16)}
 /* connexion */
 #cnx{display:none;min-height:100vh;padding:60px 24px;max-width:420px;margin:0 auto}
 #cnx img{width:90px;border-radius:12px;box-shadow:0 0 24px rgba(230,30,40,.5)}
@@ -66,7 +81,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
 #vue h1{font-size:18px}#vue .st{font-size:12px;color:#94a3b8}
 .gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .ti{background:#0a0c1a;border:1.5px solid;border-radius:13px;min-height:86px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;text-align:center;padding:8px}
-.ti:active{background:#ffffff1f}.ti.off{opacity:.35}
+.ti:active{background:#ffffff1f}
 .kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
 .kc{background:#0a0c1a;border:1.5px solid;border-radius:12px;padding:10px}.kc b{display:block;font-size:11px}.kc span{display:block;font-size:18px;font-weight:700;margin-top:3px}.kc i{font-style:normal;font-size:11px;color:#94a3b8}
 .fl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -121,12 +136,13 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v35</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v36</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
 <div id="verrou"></div>
 <div id="msg"></div>
+<div id="bul" onclick="this.style.display='none'"></div>
 <script>
 const URL_SB="https://ubxgospzvwhjnhfoxstv.supabase.co", CLE="sb_publishable_5MiseOlCOUqdpwyxG53jfw_MdLmoK66";
 const sb=supabase.createClient(URL_SB,CLE);
@@ -149,9 +165,15 @@ function afficher(c,quand,exemple){
  const nb=c.nb_commandes||0,col=nb==0?"#4ade80":nb<=2?"#fbbf24":"#ff4d4d";
  let l2="Aucune commande à livrer";if(nb&&c.commande_ancienne){const[cl,w,j]=c.commande_ancienne;l2=`Plus ancienne : il y a ${j} j<br>${esc((cl||"").slice(0,30))}${w?" ("+esc(w)+")":""}`}else if(nb)l2="Plus ancienne : —";
  const v=$("voy");v.style.borderColor=col;v.style.boxShadow=`0 0 14px ${col}88`;v.innerHTML=`<b style="color:${col}">COMMANDES EN ATTENTE : ${nb}</b><span>${l2}</span>`;
- const na=c.nb_alarmes||0;let a=`<h3 style="color:${na?"#ff4d4d":"#4ade80"}">ALARMES STOCK : ${na}</h3>`;
- for(const[t,lig]of[["GAINE (ROULEAUX)",c.alarmes_gaine||[]],["INTRANTS",c.alarmes_intrants||[]]]){a+=`<div class="t"><span>${t}</span><span>stock / min</span></div>`;
+ const na=c.nb_alarmes||0,se=c.stock_emb||[];let a="";                          // v36 : fini / attente / total, comme le PC
+ if(se.length){const R="#ff4d4d",V="#4ade80",J="#fbbf24",B="#38bdf8",lg=(n,x,cl,k)=>`<div class="sg ${k||""}"><span>${esc(n)}</span>${x.map((q,i)=>`<b style="color:${cl[i]}">${esc(q)}</b>`).join("")}</div>`,s=i=>se.reduce((t,x)=>t+(+x[i]||0),0);
+  a+=`<h3 style="color:${B}">STOCK GAINE (rouleaux)</h3>`+lg("",["Fini","Attente","Total"],[V,J,B],"h");
+  for(const[n,f,at,t,e]of se)a+=lg(n,[fmt(f),fmt(at),fmt(t)],[e=="R"?R:V,J,"#f1f5f9"]);
+  a+=lg("TOTAL",[fmt(s(1)),fmt(s(2)),fmt(s(3))],[V,J,B],"tt")+`<div style="height:calc(var(--u)*34)"></div>`}
+ a+=`<h3 style="color:${na?"#ff4d4d":"#4ade80"}">ALARMES STOCK : ${na}</h3>`;
+ for(const[t,lig]of[["GAINE (ROULEAUX)",se.length?[]:c.alarmes_gaine||[]],["INTRANTS",c.alarmes_intrants||[]]]){if(se.length&&!lig.length)continue;a+=`<div class="t"><span>${t}</span><span>stock / min</span></div>`;
   for(const[n,val,e]of lig){const cl=e=="R"?"#ff4d4d":e=="G"?"#4ade80":"#94a3b8";a+=`<div class="l"><span><span style="color:${cl}">●</span>&nbsp; ${esc(n)}</span><b style="color:${cl}">${esc(val)}</b></div>`}}
+ const cl=c.alarmes&&c.alarmes.accueil&&c.alarmes.accueil.bouton_cloture;if(cl)a+=`<div class="averif">⚠ À vérifier (sur le PC) :<br>${cl.lignes.map(esc).join("<br>")}</div>`;
  $("al").innerHTML=a;
  $("pied").textContent=exemple?"EXEMPLE : le PC n'a encore rien envoyé":"Données envoyées par le PC le "+new Date(quand).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});
 }
@@ -176,7 +198,7 @@ const MENUS={
  Clients:["MENU CLIENTS",[["liste_clients","Liste des clients","c"],["credit_client","Crédit client","c"],["situation_client","Situation client","c"],["versements","Versements","c"],["","Nouveau versement","v"],["@ncl","✎ Ajouter un client","v"]]],
  Ventes:["MENU VENTES",[["@nbl","✎ Nouveau BL","c"],["@nfa","✎ Nouvelle facture","c"],["historique_bl","Historique des BL","c"],["historique_ventes","Historique des ventes","c"],["factures","Factures","c"],["recouvrement","Bons de recouvrement","v"],["commandes","Commandes","v"],["transporteurs","Transporteurs","v"]]],
  "Trésorerie":["MENU TRÉSORERIE",[["tresorerie","Journal des mouvements","v"],["depenses","Dépenses","v"],["comptages","Comptages de caisse","a"],["categories","Familles et catégories","c"]]],
- Production:["MENU PRODUCTION",[["stock_pf","Produit fini","g"],["","Nouvelle production","g"],["journal_production","Journal de production","g"],["bilan_production","Bilan de la production","g"],["jours_arret","Jours d'arrêt","g"]]],
+ Production:["MENU PRODUCTION",[["stock_pf","Produit fini","g"],["","Nouvelle production","g"],["journal_production","Journal de production","g"],["emballage","Emballage","a"],["bilan_production","Bilan de la production","g"],["jours_arret","Jours d'arrêt","g"]]],
  Achats:["MENU ACHATS",[["historique_achats","Achats d'intrants","g"],["stock_intrants","Stock des intrants","g"],["fournisseurs","Fournisseurs","g"],["situation_fournisseur","Situation fournisseur","g"]]],
  Inventaire:["INVENTAIRE",[["stock_pf","Produit fini","a"],["stock_intrants","Intrants","a"],["conso_rouleau","Consommation par rouleau","a"],["cout_intrants","Coût des intrants par rouleau","a"]]],
  RH:["MENU RH",[["@presence","✎ Saisir la présence","p"],["ouvriers","Ouvriers","a"],["presence","Présence","a"],["prets","Prêts ouvriers","a"],["salaires","Salaires du mois","a"],["salaires_avant","Salaires mois précédent","a"],["journal_rh","Journal RH","a"],["injection","Unité injection","p"],["injection_avant","Injection mois précédent","p"],["taches","Travaux à la tâche","g"],["@jouv","Journal de l'ouvrier","c"],["@pointeuse","Pointeuse","g"]]]};
@@ -199,7 +221,7 @@ function ouvrirTuile(t){
 function menuVue(t){const[ti,l]=MENUS[t];let h=retour()+tete(ti,"Grisé = saisie, seulement sur le PC");
  if(t=="RH")h+=PMH;
  if(t=="RH"&&D.pages.rh_cartes)h+='<div class="kp">'+D.pages.rh_cartes.map((x,i)=>`<div class="kc" style="border-color:${CO[RHK[i][1]]}"><b style="color:${CO[RHK[i][1]]}">${RHK[i][0]}</b><span>${esc(x[0])}</span><i>${esc(x[1])}</i></div>`).join("")+"</div>";
- h+='<div class="gr">'+l.map(([k,n,c])=>`<div class="ti${k?"":" off"}" style="border-color:${CO[c]};box-shadow:0 0 8px ${CO[c]}40" ${k?`onclick="tuileMenu('${k}')"`:""}>${esc(n)}</div>`).join("")+"</div>";vue(h)}
+ h+='<div class="gr">'+l.map(([k,n,c])=>`<div class="ti${k?"":" off"}" style="border-color:${CO[c]};box-shadow:0 0 8px ${CO[c]}40" ${k?`onclick="tuileMenu('${k}')"`:""}>${esc(n)}${pastilleMenu(k,n)}</div>`).join("")+"</div>";vue(h)}
 function tuileMenu(k){if(k=="@pointeuse"){PT.i=0;return aller(()=>ptVue())}if(k=="@jouv")return aller(()=>jouvVue());if(k=="@presence")return aller(()=>presDebut());if(k=="@nbl")return aller(()=>formVue("bl"));if(k=="@ncl")return aller(()=>clientVue());if(k=="@nfa")return aller(()=>formVue("facture"));aller(()=>pageVue(k))}
 let F={per:"",q:"",ch:null};
 function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:null};
@@ -316,7 +338,7 @@ function ptVue(){const P=D.pages.pointeuse;
   h+=`</table></div></div>`}
  h+='<div class="lgd">Faites glisser le tableau vers la gauche pour voir toutes les colonnes.</div>';vue(h)}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v35";
+const VERSION="v36";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
@@ -367,17 +389,30 @@ async function ficheOuvVue(k){const[u,cle,ref]=k.split("|");const[a,m]=cle.split
 // ---------- v16 : présences non saisies ----------
 const isoJ=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 let PMH="";
+// ---------- v36 : pastilles (alarmes du PC) ----------
+let PRES={n:0,lignes:[]},BUL={};
+const ALT={rh:"RH",stock:"Production",ventes:"Ventes",menu_tresorerie:"Trésorerie"};
+const alarmes=()=>(D&&D.accueil&&D.accueil.alarmes)||{accueil:{},pages:{}};
+function pastille(id,a,style){BUL[id]=a;return `<div class="pst${a.orange?" o":""}" role="button" aria-label="${a.n} alarme(s)" style="${style||""}" onclick="event.stopPropagation();bulle('${id}')"><i>${a.n}</i></div>`}
+function bulle(id){const a=BUL[id];if(!a)return;const e=$("bul");e.innerHTML=`<div style="border-color:${a.orange?"#f97316":"#ef4444"}"><b style="color:${a.orange?"#fdba74":"#fca5a5"}">⚠ ${a.orange?"À vérifier":a.n+" alarme"+(a.n>1?"s":"")}</b>${a.lignes.map(l=>`<p>• ${esc(l)}</p>`).join("")}<small>Touchez l'écran pour fermer</small></div>`;e.style.display="flex"}
+function pastillesAccueil(){const h=[],A=alarmes().accueil||{},par={};
+ for(const k in ALT)if(A[k])par[ALT[k]]=A[k];
+ if(PRES.n){const r=par.RH||{n:0,lignes:[]};par.RH={n:r.n+PRES.n,lignes:PRES.lignes.concat(r.lignes)}}
+ for(const t in par){const i=TUILES.indexOf(t);h.push(pastille("a"+i,par[t],`left:calc(var(--u)*${40+(i%4)*282.5+262.5} - 30px);top:calc(var(--u)*${1105+Math.floor(i/4)*270} - 15px)`))}
+ $("rhb").innerHTML=h.join("")}
+function pastilleMenu(k,n){const P=alarmes().pages||{};const c=k=="@presence"?"":k?k.replace("@",""):n=="Nouvelle production"?"production":"";
+ const a=k=="@presence"?(PRES.n?PRES:null):c?P[c]:null;return a?pastille("m_"+(k||"production").replace("@","x"),a):""}
 async function presManquants(){const el=$("pm");if(!el||!D||!D.presence)return;const p=PR();
  const dates=x=>Array.isArray(x)?x:Object.keys(x||{});const dg=dates(p.deja_gaine),di=dates(p.deja_injection);
  let tel=[];try{const{data}=await sb.from("saisies_presence").select("unite,jour").in("statut",["en_attente","a_confirmer","enregistre"]).order("id",{ascending:false}).limit(300);tel=data||[]}catch(e){}
- const now=new Date(),fin=new Date(now);fin.setHours(12,0,0,0);
+ const fin=new Date();fin.setDate(fin.getDate()-1);fin.setHours(13,0,0,0);const vr=p.verrous||[];    // jusqu'à hier, comme le PC
  const calc=(faits,unite,ouvre)=>{if(!faits.length)return[];const ok=new Set([...faits,...tel.filter(t=>t.unite==unite).map(t=>t.jour)]);
-  const d=new Date([...faits].sort()[0]+"T12:00");const r=[];while(d<=fin){const j=isoJ(d);if(!ok.has(j)&&!p.feries[j]&&ouvre(d))r.push(j);d.setDate(d.getDate()+1)}return r};
- const mg=calc(dg,"gaine",d=>d.getDay()!=5),mi=calc(di,"injection",d=>{const w=(d.getDay()+6)%7;return (p.injection||[]).some(o=>!(o.repos||[]).includes(w))});
- const n=mg.length+mi.length;const rb=$("rhb");
- rb.innerHTML=n?`<div class="rhb" style="left:calc(var(--u)*${40+3*282.5+262.5-44});top:calc(var(--u)*${1105+3*270-20})">${n}</div>`:"";
+  const d=new Date([...faits].sort()[0]+"T12:00");const r=[];while(d<=fin){const j=isoJ(d);if(!ok.has(j)&&!vr.includes(j.slice(0,7))&&ouvre(d))r.push(j);d.setDate(d.getDate()+1)}return r};
+ const mg=calc(dg,"gaine",d=>d.getDay()!=5),mi=calc(di,"injection",()=>true);                    // l'injection travaille aussi le vendredi
+ const n=mg.length+mi.length;const c6=l=>l.slice(0,5).map(j=>j.slice(8)+"/"+j.slice(5,7)).join(", ")+(l.length>5?`… (${l.length} jours)`:"");
+ PRES={n,lignes:[mg.length?"Présence gaine non saisie : "+c6(mg):"",mi.length?"Présence injection non saisie : "+c6(mi):""].filter(Boolean)};pastillesAccueil();
  PMH="";el.style.display="none";if(!n)return;
- const jl=(l,u)=>l.slice(-6).map(j=>`<span onclick="pmGo('${u}','${j}')" style="text-decoration:underline">${["dim.","lun.","mar.","mer.","jeu.","ven.","sam."][new Date(j+"T12:00").getDay()]} ${j.slice(8)}/${j.slice(5,7)}</span>`).join(", ")+(l.length>6?` (+${l.length-6})`:"");
+ const jl=(l,u)=>l.slice(0,6).map(j=>`<span onclick="pmGo('${u}','${j}')" style="text-decoration:underline">${["dim.","lun.","mar.","mer.","jeu.","ven.","sam."][new Date(j+"T12:00").getDay()]} ${j.slice(8)}/${j.slice(5,7)}</span>`).join(", ")+(l.length>6?` (+${l.length-6})`:"");
  PMH=`<div id="pmr" style="position:static;transform:none;display:block;width:auto;margin:0 0 12px" class="pmi"><b>🔔 ${n} présence${n>1?"s":""} non saisie${n>1?"s":""}</b>${mg.length?`<p>Gaine : ${jl(mg,"g")}</p>`:""}${mi.length?`<p>Injection : ${jl(mi,"i")}</p>`:""}<div class="go" onclick="pmGo('${mg.length?"g":"i"}','${(mg.length?mg:mi)[0]}')">Saisir maintenant</div></div>`}
 function pmGo(u,j){$("pm").style.display="none";S={u,jour:j};aller(()=>presJour())}
 // ---------- saisie de la présence ----------
@@ -529,12 +564,12 @@ function formRecap(){const V=VT(),bl=FM.t=="bl",T=totaux();const err=[],av=[];
  for(const l of L){if(!l.article)err.push("Une quantité sans article.");else if(num(l.quantite)<=0)err.push("Quantité incorrecte pour "+l.article);else if(num(l.prix)<=0)av.push("Prix à 0 DA pour "+l.article);}
  const q={};for(const l of L)q[l.article]=(q[l.article]||0)+num(l.quantite);
  if(!(bl?false:FM.bls.trim()))for(const a in q)if(q[a]>(V.stock[a]||0)&&!FM.edit)av.push(`Stock insuffisant : ${a} (demandé ${fmt(q[a])}, en stock ${fmt(V.stock[a]||0)})`);
- if(bl){if(T.rem>T.s+0.005)err.push("La remise dépasse le total des articles.");if(num(FM.versement)>T.tot+0.005)err.push("Le versement dépasse le total du BL.");
+ if(bl){if(T.rem>T.s+0.005)err.push("La remise dépasse le total des articles.");if(num(FM.versement)>T.tot+0.005){if(V.trop_ok)av.push(`Trop payé : ${fmt(num(FM.versement)-T.tot)} DA. Cet argent reste sur le compte du client. C'est bien le montant reçu ?`);else err.push("Le versement dépasse le total du BL.")}
   if(num(FM.versement)>0&&FM.mode=="Crédit")err.push("Mode « Crédit » avec un versement : choisissez Espèces, Chèque ou Virement.")}
  if(num(FM.rlx_voyage)&&num(FM.rlx_voyage)<T.rl)err.push("Rouleaux du camion inférieurs aux rouleaux du bon.");
  if(num(FM.voyage)>0&&!FM.transporteur.trim())av.push("Prix de voyage sans transporteur (course non suivie).");
  vue(retour()+tete((FM.edit?"Modifier ":"Enregistrer ")+(bl?"le BL":"la facture")+" ?",FM.client)+`<div class="q"><p>${esc(FM.date.split("-").reverse().join("/"))} · ${esc(FM.mode)}</p><p>${L.map(l=>esc(l.article)+" × "+esc(l.quantite)+" à "+esc(l.prix)).join("<br>")}</p>
- <p><b>Total : ${fmt(T.tot)} DA · Reste : ${fmt(T.reste)} DA</b></p>${err.map(e=>`<p style="color:#ff4d4d">✗ ${esc(e)}</p>`).join("")}${av.map(e=>`<p style="color:#fbbf24">⚠ ${esc(e)}</p>`).join("")}</div>
+ <p><b>Total : ${fmt(T.tot)} DA · ${T.reste<-0.005?"Trop payé : "+fmt(-T.reste):"Reste : "+fmt(T.reste)} DA</b></p>${err.map(e=>`<p style="color:#ff4d4d">✗ ${esc(e)}</p>`).join("")}${av.map(e=>`<p style="color:#fbbf24">⚠ ${esc(e)}</p>`).join("")}</div>
  <div class="bt"><button class="s" onclick="formDessin()">Corriger</button>${err.length?"":`<button id="fenv" onclick="formEnvoyer()">${av.length?"Enregistrer quand même":"Oui, enregistrer"}</button>`}</div>`)}
 async function formEnvoyer(){const b=$("fenv");b.disabled=true;b.textContent="Envoi…";const x=Object.assign({},FM);delete x.t;delete x.edit;x.lignes=FM.lignes.filter(l=>l.article);
  if(!FM.edit){try{x.numero_donne=await numeroCommun(FM.t,x.date)}catch(e){b.disabled=false;b.textContent="Oui, enregistrer";info("Pas d'Internet : impossible de prendre un numéro",1);return}}
@@ -582,7 +617,7 @@ async function pdfBL(numero,x,T){await chargerJsPdf();const{jsPDF}=window.jspdf;
    cols.forEach(([t,w,al],j)=>{const ty=yb+hl-2.4;if(al=="c")c.text(v[j],xx+w/2,ty,{align:"center"});else if(al=="d")c.text(v[j],xx+w-2.5,ty,{align:"right"});else c.text(v[j].slice(0,52),xx+2.5,ty);xx+=w})}}
  const bas=top+hl*(n+1);c.setDrawColor(154,163,175);c.rect(g,top,d-g,hl*(n+1));xx=g;cols.slice(0,-1).forEach(([t,w])=>{xx+=w;c.line(xx,top,xx,bas)});
  y=bas+9;c.setFontSize(10);c.text("Nombre de produits :",g,y);c.text("Qté de produits :",g,y+6);c.setFont("helvetica","bold");c.setFontSize(10.5);c.text(String(L2.length),g+38,y);c.text(f2(T.rl),g+38,y+6);
- const V0=VT(),o0=V0&&V0.bl?V0.bl[numero]:null;const anc=Math.round(((cl[4]||0)-(o0&&o0.client==x.client?num(o0.reste):0))*100)/100;const tot=[["REMISE :",T.rem,0],["TOTAL :",T.tot,1],["RÉGLÉ :",num(x.versement),0],["RESTE :",T.reste,1],null,["ANCIEN SOLDE :",anc,0],["NOUVEAU SOLDE :",anc+T.reste,1]];
+ const V0=VT(),o0=V0&&V0.bl?V0.bl[numero]:null;const anc=Math.round(((cl[4]||0)-(o0&&o0.client==x.client?num(o0.reste):0))*100)/100;const tot=[["REMISE :",T.rem,0],["TOTAL :",T.tot,1],["RÉGLÉ :",num(x.versement),0],T.reste<-0.005?["TROP PAYÉ :",-T.reste,1]:["RESTE :",T.reste,1],null,["ANCIEN SOLDE :",anc,0],["NOUVEAU SOLDE :",anc+T.reste,1]];
  tot.forEach(it=>{if(!it){y+=3;return}c.setFont("helvetica",it[2]?"bold":"normal");c.setFontSize(it[2]?11:10);c.text(it[0],d-75,y);c.text(f2(it[1])+" DA",d,y,{align:"right"});y+=6.5});
  const ys=297-32;c.setFont("helvetica","bold");c.setFontSize(10);c.text("Réceptionné par, date et signature",g,ys);c.text("Service commercial",d,ys,{align:"right"});c.line(g,ys+18,g+75,ys+18);c.line(d-60,ys+18,d,ys+18);
  c.setFont("helvetica","normal");c.setFontSize(7);c.setTextColor(107,114,128);c.text(`${numero}  -  imprimé par INJESOFT`,L/2,297-8,{align:"center"});

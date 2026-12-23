@@ -11,7 +11,7 @@ y_kpi=y_heure+150; kh=185; g=24
 y_voy=y_kpi+2*kh+g+g; vh=170
 y_menu=y_voy+vh+50
 y_t=y_menu+60; tw=(W-2*P-3*20)/4; th=250
-y_al=y_t+4*th+3*20+40; ah=560
+y_al=y_t+4*th+3*20+40; ah=1420
 y_b=y_al+ah+40; bh=95
 HT=int(y_b+bh+120)
 img=D.fond_ville(W,HT,s); D.petits_in(img,W,HT,s)
