@@ -136,7 +136,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v37</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v38</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -236,7 +236,8 @@ function pageVue(k,garder){const P=D.pages[k];if(!garder)F={per:null,q:"",ch:nul
  const n=new Date(),j=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
  let h=retour()+tete(T.titre||P.titre,"Consultation seulement")+sel;
  if(T.pdfs&&T.pdfs.length)h+='<div class="bt" style="flex-wrap:wrap">'+T.pdfs.map(([lb,t,c])=>`<button onclick='aller(()=>genVue(${JSON.stringify([lb,t,c]).replace(/'/g,"&#39;")}))'>📄 ${esc(lb)}</button>`).join("")+"</div>";
- if(T.cartes&&T.cartes.length)h+='<div class="kp">'+T.cartes.map(c=>`<div class="kc" style="border-color:${esc(c[2]||"#38bdf8")}"><b style="color:${esc(c[2]||"#38bdf8")}">${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join("")+"</div>";
+ if(T.cartes&&T.cartes.length)h+='<div class="kp">'+T.cartes.map(c=>{const li=String(c[1]??"").split("\n"),g=li.length<2||/ DA$/.test(li[0])?li.shift():"",ca=/^CHIFFRE D.AFFAIRES/.test(c[0]);   // v38 : le chiffre en gros, les explications en petit
+  return`<div class="kc" style="border-color:${esc(c[2]||"#38bdf8")}${ca?";grid-column:1/-1":""}"><b style="color:${esc(c[2]||"#38bdf8")}">${esc(c[0])}</b>${g?`<span>${esc(g)}</span>`:""}${li.map(x=>`<div style="font-size:13px;line-height:1.45;color:#cbd5e1">${esc(x)}</div>`).join("")}</div>`}).join("")+"</div>";
  if(aDate)h+='<div class="fl">'+[["j","Jour"],["m","Mois"],["a","Année"],["t","Tout"]].map(([v,t])=>`<button class="${F.per==v?"on":""}" onclick="F.per='${v}';pageVue('${k}',1)">${t}</button>`).join("")+"</div>";
  h+=`<div class="rcz"><span class="rcl">🔍</span><input class="rc" type="search" enterkeyhint="search" autocomplete="off" placeholder="Rechercher : nom, n°, montant, date…" value="${esc(F.q)}" oninput="F.q=this.value;rechMaj('${k}')" aria-label="Rechercher"><span class="rcx" onclick="F.q='';const e=document.querySelector('.rc');e.value='';rechMaj('${k}');e.focus()">✕</span></div><div id="res"></div>`;
  h=h.replace('<div class="rcz"><span class="rcl">🔍</span><input class="rc" type="search" enterkeyhint',`<div class="bt" style="flex-wrap:wrap"><button onclick="pdfTable('${k}',0)">📄 Voir le PDF</button><button style="border-color:#25d366;background:#0f3b22" onclick="pdfTable('${k}',1)">Envoyer par WhatsApp</button></div><div class="rcz"><span class="rcl">🔍</span><input class="rc" type="search" enterkeyhint`);
@@ -259,8 +260,9 @@ async function pdfTable(k,wa){const P=D.pages[k];if(!P)return;const T0=P.choix?P
  tete2();let y=50;const titre=k=="situation_client"?"Situation client":k=="situation_fournisseur"?"Situation fournisseur":(T0.titre||P.titre||"Document");c.setFont("helvetica","bold");c.setFontSize(16);c.text(pdfTxt(titre).toUpperCase(),g,y);
  c.setFontSize(12);c.text(pdfTxt(sousT),g,y+7);const n=new Date();c.setFont("helvetica","normal");c.setFontSize(8.5);c.setTextColor(90);
  c.text(pdfTxt(`Établi le ${n.toLocaleString("fr-FR").slice(0,16)}`+(D.maj?` — chiffres envoyés par le PC le ${new Date(D.maj).toLocaleString("fr-FR").slice(0,16)}`:"")),g,y+12);c.setTextColor(0);y+=18;
- if(T.cartes&&T.cartes.length){const cw=(d-g-4)/2;let yc=[y,y];
-  T.cartes.slice(0,8).forEach(x=>{const col=yc[0]<=yc[1]?0:1,cx=g+col*(cw+4);c.setFont("helvetica","normal");c.setFontSize(8.5);
+ const CP=(T.cartes||[]).filter(x=>!(k=="situation_client"&&/^CHIFFRE D.AFFAIRES/.test(x[0])));   // v38 : chiffre interne, jamais sur le PDF du client
+ if(CP.length){const cw=(d-g-4)/2;let yc=[y,y];
+  CP.slice(0,8).forEach(x=>{const col=yc[0]<=yc[1]?0:1,cx=g+col*(cw+4);c.setFont("helvetica","normal");c.setFontSize(8.5);
    const vl=String(x[1]??"").split("\n").flatMap(t=>c.splitTextToSize(pdfTxt(t),cw-4));const hh=7+vl.length*4.6;
    c.setDrawColor(190);c.roundedRect(cx,yc[col],cw,hh,1.5,1.5);c.setTextColor(100);c.setFontSize(7.5);c.text(pdfTxt(x[0]),cx+2,yc[col]+4.2);c.setTextColor(0);
    c.setFont("helvetica","bold");c.setFontSize(9.5);vl.forEach((t,m)=>c.text(t,cx+2,yc[col]+9+m*4.6));yc[col]+=hh+3});
@@ -338,7 +340,7 @@ function ptVue(){const P=D.pages.pointeuse;
   h+=`</table></div></div>`}
  h+='<div class="lgd">Faites glisser le tableau vers la gauche pour voir toutes les colonnes.</div>';vue(h)}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v37";
+const VERSION="v38";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
