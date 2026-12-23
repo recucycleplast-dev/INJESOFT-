@@ -136,7 +136,7 @@ html,body{background:#04060f;color:#f1f5f9;font-family:-apple-system,"Segoe UI",
   <div class="a pied" id="pied"></div>
   <div id="rhb"></div>
 <div id="pm"></div>
-<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v39</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:11px;color:#64748b;z-index:9">v40</div>
 <div style="position:fixed;left:6px;bottom:4px;font-size:12px;color:#64748b;z-index:9" onclick="securiteVue()">🔒 Sécurité</div>
 </div>
 <div id="vue"></div>
@@ -223,9 +223,17 @@ function retardHtml(){const r=D.accueil&&D.accueil.retard;if(!r)return"";
  if(!r.n)return`<div class="kc" style="border-color:#4ade80;margin-top:14px"><b style="color:#4ade80;margin:0">✔ Aucun client en retard</b></div>`;
  return`<div class="kc" style="border-color:#ff4d4d;margin-top:14px"><b style="color:#ff6b6b">🔴 RIEN VERSÉ DEPUIS ${r.jours} JOURS</b><div style="font-size:17px;font-weight:700;margin-bottom:6px">${r.n} client${r.n>1?"s":""} · ${fmt(r.total)} DA</div>`+
  r.lignes.map((l,i)=>`<div onclick="retardVoir(${i})" style="display:flex;gap:8px;align-items:center;border-top:1px solid #1b2542;padding:11px 0;font-size:14px"><span style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l[0])}</span><span style="font-size:14px;white-space:nowrap;font-weight:400">${fmt(l[1])} DA</span><span style="font-size:14px;white-space:nowrap;color:#ff6b6b;width:70px;text-align:right">${l[2]} jours</span></div>`).join("")+(r.n>5?`<div style="font-size:13px;color:#94a3b8;padding-top:4px">+ ${r.n-5} autre${r.n>6?"s":""}</div>`:"")+"</div>"}
+// ---------- v40 : production du mois en haut du Menu Production (envoyée par le PC) ----------
+function prodMoisHtml(){const r=D.accueil&&D.accueil.production_mois;if(!r)return"";
+ const b=(t,v,c,u)=>`<div><b style="color:${c};font-size:13px;margin:0">${esc(t)}</b><div style="font-size:21px;font-weight:700">${fmt(v)}${u?` <small style="font-size:12px;font-weight:400;color:#94a3b8">${u}</small>`:""}</div></div>`;
+ return`<div class="kc" style="border-color:#4ade80;margin-bottom:14px"><b style="color:#4ade80">PRODUCTION DU MOIS · ${esc(r.mois.toUpperCase())}</b><div style="font-size:28px;font-weight:800;margin:2px 0 8px">${fmt(r.total)} <small style="font-size:14px;font-weight:400;color:#94a3b8">rouleaux</small></div>`+
+ (r.diametres.length?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid #1b2542;padding-top:9px">${r.diametres.map(x=>b(x[0],x[1],"#38bdf8")).join("")}</div>`:"")+
+ `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #1b2542;margin-top:9px;padding-top:9px">${b("Jours de production",r.jours,"#4ade80")}${b("Jours d'arrêt",r.arrets,"#ff6b6b")}</div>`+
+ (r.manque?`<div style="color:#fbbf24;font-size:13px;font-weight:600;margin-top:8px">⚠ ${r.manque} jour${r.manque>1?"s":""} à déclarer sur le PC</div>`:"")+"</div>"}
 function retardVoir(i){const c=D.accueil.retard.lignes[i][0],P=D.pages.situation_client;if(!P||!P.choix||!P.choix[c]){info("Situation pas encore envoyée par le PC",1);return}aller(()=>{F={per:null,q:"",ch:c};pageVue("situation_client",1)})}
 function menuVue(t){const[ti,l]=MENUS[t];let h=retour()+tete(ti,"Grisé = saisie, seulement sur le PC");
  if(t=="RH")h+=PMH;
+ if(t=="Production")h+=prodMoisHtml();
  if(t=="RH"&&D.pages.rh_cartes)h+='<div class="kp">'+D.pages.rh_cartes.map((x,i)=>`<div class="kc" style="border-color:${CO[RHK[i][1]]}"><b style="color:${CO[RHK[i][1]]}">${RHK[i][0]}</b><span>${esc(x[0])}</span><i>${esc(x[1])}</i></div>`).join("")+"</div>";
  h+='<div class="gr">'+l.map(([k,n,c])=>`<div class="ti${k?"":" off"}" style="border-color:${CO[c]};box-shadow:0 0 8px ${CO[c]}40" ${k?`onclick="tuileMenu('${k}')"`:""}>${esc(n)}${pastilleMenu(k,n)}</div>`).join("")+"</div>"+(t=="Clients"?retardHtml():"");vue(h)}
 function tuileMenu(k){if(k=="@pointeuse"){PT.i=0;return aller(()=>ptVue())}if(k=="@jouv")return aller(()=>jouvVue());if(k=="@presence")return aller(()=>presDebut());if(k=="@nbl")return aller(()=>formVue("bl"));if(k=="@ncl")return aller(()=>clientVue());if(k=="@nfa")return aller(()=>formVue("facture"));aller(()=>pageVue(k))}
@@ -346,7 +354,7 @@ function ptVue(){const P=D.pages.pointeuse;
   h+=`</table></div></div>`}
  h+='<div class="lgd">Faites glisser le tableau vers la gauche pour voir toutes les colonnes.</div>';vue(h)}
 // ---------- v17 : charger toute seule la dernière version ----------
-const VERSION="v39";
+const VERSION="v40";
 async function majAuto(){try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/z-index:9">(v\d+)<\/div>/);
  if(m&&m[1]!==VERSION&&sessionStorage.majv!==m[1]){sessionStorage.majv=m[1];location.replace(location.pathname+"?v="+m[1].slice(1)+"&t="+Date.now())}}catch(e){}}
 majAuto();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")majAuto()});
